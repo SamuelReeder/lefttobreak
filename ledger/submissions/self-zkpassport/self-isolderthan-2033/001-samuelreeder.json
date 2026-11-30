@@ -6,6 +6,7 @@
   "model": "Opus 5.5",
   "verifier": "Z3 + 105/105 raw R1CS witness",
   "theorems": 1,
+  "artifact": "proofs/self-zkpassport/README.md",
   "submitted_at": "2026-11-30T14:45:00Z",
   "notes": "Safe through 2032 (curYY <= 32); disproved for curYY >= 33 (e.g., 2051 with majority=18 returns out=1)."
 }

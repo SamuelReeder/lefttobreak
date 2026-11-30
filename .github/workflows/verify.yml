@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -18,10 +21,34 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Verify ledger schema, locked hashes, Lean builds & axioms
+      - name: Verify ledger schema, locked hashes, Lean builds & compiled axioms
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python3 scripts/verify_ledger.py --changed-only
+            python3 scripts/verify_ledger.py --changed-only --pr-author "${{ github.event.pull_request.user.login }}"
           else
             python3 scripts/verify_ledger.py
+          fi
+
+  sync-docs:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Regenerate docs/data.js, docs/open.json, and docs/llms.txt
+        run: python3 scripts/verify_ledger.py --skip-lean --sync
+
+      - name: Commit updated docs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet docs/data.js docs/open.json docs/llms.txt; then
+            git add docs/data.js docs/open.json docs/llms.txt
+            git commit -m "chore: sync generated ledger docs [skip ci]"
+            git push origin HEAD:main
           fi

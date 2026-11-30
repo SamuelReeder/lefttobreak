@@ -11,21 +11,21 @@
   "rows": [
     {
       "id": "mlkem-compress",
-      "claim": "Compress / Decompress rounding error or u64/u32 integer overflow (all d <= 11)",
+      "claim": "Compress / Decompress (all d <= 11) match exact FIPS 203 rational rounding without u64/u32 overflow",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Proved exact rational rounding + no overflow for all canonical inputs."
     },
     {
       "id": "mlkem-encoding",
-      "claim": "Non-canonical 12-bit encapsulation-key acceptance (ByteEncode_12 / ByteDecode_12)",
+      "claim": "ByteEncode_12 / ByteDecode_12 form a bijection and encapsulation-key re-encode accepts iff every 12-bit field < 3329",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329."
     },
     {
       "id": "mlkem-modular-ntt-bounds",
-      "claim": "Montgomery / i16 Barrett reduction, butterfly overflow, or K <= 4 accumulation overflow",
+      "claim": "Montgomery / i16 Barrett reduction, butterfly arithmetic, and K <= 4 accumulation stay within bounds without overflow",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub."

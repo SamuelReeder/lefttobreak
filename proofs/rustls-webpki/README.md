@@ -40,7 +40,7 @@ All paths and inclusive line spans below refer to the pinned Rust revision. Lean
 | `DER.Byte`, `width`, `digits`, `encode` | `src/der.rs:213–245,709–726` | Base-256 big-endian digits, discarding leading zero octets. The mathematical encoder's specified domain is the decoder's four-byte range. |
 | `DER.readDigits`, `minimum`, `decode` | `src/der.rs:151–199,269–295` | Multiplying a high octet by its place value and adding disjoint lower octets represents the Rust shifts and ORs. Each length form has its own lower bound. Assumes a supported Rust target with at least 32-bit `usize`. |
 | `DER.readTLV` | `src/der.rs:135–149,201–206,250–267` | Low five tag bits via modulo 32, caller limit, available payload, and unread tail. Reader failures collapse to `none`. Framing does not validate the ASN.1 value's type or contents. |
-| Lean kernel and tactics | All rows | Pinned Lean 4.33.1 with bundled libraries, no external Lake packages. Bitwise distribution is proved bit by bit and registered for `bv_decide` normalization. All exported theorems have an axiom report in `Conformance.lean`. Their combined dependencies are `propext`, `Classical.choice`, and `Quot.sound`. |
+| Lean kernel and tactics | All rows | Pinned Lean 4.33.1 with bundled libraries, no external Lake packages. Bitwise distribution is proved bit by bit in pure Lean core (`BitVec.xor_eq_zero_iff`). All exported theorems have an axiom report in `Conformance.lean`. Their combined dependencies are `propext`, `Classical.choice`, and `Quot.sound`. |
 | Source fidelity and runtime | `src/subject_name/mod.rs:18–83,226–264,284–315`, `src/der.rs:40–42` | The kernel checks the hand translation. Raw GeneralSubtree parsing, path enumeration, Rust compilation, reader implementation, allocation, and hardware are outside the proof. The Rust rollover test exercises the public path builder separately. |
 
 ## Reproduction
@@ -48,19 +48,19 @@ All paths and inclusive line spans below refer to the pinned Rust revision. Lean
 From the repository root, build the default target. The build treats warnings as errors and prints axiom dependencies for every exported theorem.
 
 ```sh
-cd workspaces/rustls-webpki-name-constraints/proof
-/home/sreeder/.elan/bin/lake build
+cd proofs/rustls-webpki
+lake build
 ```
 
 Run the upstream library tests and the rollover characterization against an archive of the pinned source. Keep the archive, Cargo cache, and Rust build outputs local to the proof directory.
 
 ```sh
-source_repo=/home/sreeder/proof-bounty/workspaces/rustls-webpki-name-constraints/clones/rustls-webpki
+source_repo=https://github.com/rustls/webpki
 mkdir -p .lake/rust-src .lake/tmp
 git -C "$source_repo" archive 8a6733bcc8e574cf63daed2849eee68af453dfdd | tar -x -C .lake/rust-src
 cp tests/rollover.rs .lake/rust-src/tests/rollover.rs
 export TMPDIR="$PWD/.lake/tmp" CARGO_HOME="$PWD/.lake/cargo-home" CARGO_TARGET_DIR="$PWD/.lake/cargo-target"
-/home/sreeder/.cargo/bin/cargo test --manifest-path .lake/rust-src/Cargo.toml --locked --lib --test rollover
+cargo test --manifest-path .lake/rust-src/Cargo.toml --locked --lib --test rollover
 ```
 
 Verified output ends with `Build completed successfully (7 jobs).` Rust reports 181 upstream unit tests and one rollover test passed, zero failed. A passing rollover test confirms the observed rejection.

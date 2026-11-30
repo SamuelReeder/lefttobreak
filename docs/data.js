@@ -58,7 +58,7 @@ window.LEFT_TO_BREAK_DATA = {
       "rows": [
         {
           "id": "mldsa-power2round",
-          "claim": "Power2Round (Alg 35) overflow, range violation, or modular reconstruction error",
+          "claim": "Power2Round (Alg 35) is panic-free, within spec bounds, and satisfies (r1 * 2^13 + r0) mod q = r for all r < q",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Panic freedom, exact spec match, bounds, and (r1*2^13 + r0) % Q = r for all r < Q.",
@@ -74,14 +74,16 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Panic freedom, exact spec match, bounds, and (r1*2^13 + r0) % Q = r for all r < Q.",
-              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-power2round/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-power2round/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
         },
         {
           "id": "mldsa-decompose",
-          "claim": "Decompose / HighBits / LowBits (Algs 36-38), Barrett / ct_div, or r - r0 = q - 1 wrap bug",
+          "claim": "Decompose / HighBits / LowBits (Algs 36-38), Barrett / ct_div, and the r - r0 = q - 1 wrap case match FIPS 204",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Proved for both gamma2 = 95,232 (ML-DSA-44) and 261,888 (ML-DSA-65/87), including wrap-around edge case.",
@@ -97,14 +99,16 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Proved for both gamma2 = 95,232 (ML-DSA-44) and 261,888 (ML-DSA-65/87), including wrap-around edge case.",
-              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-decompose/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-decompose/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
         },
         {
           "id": "mldsa-hints-reconstruct",
-          "claim": "MakeHint / UseHint (Algs 39-40) mismatch or hint-reconstruction failure for ||z||_inf <= gamma2",
+          "claim": "MakeHint / UseHint (Algs 39-40) match FIPS 204 and satisfy UseHint(MakeHint(z, r), r) = HighBits(r + z) for ||z||_inf <= gamma2",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Proves UseHint(MakeHint(z, r), r) = HighBits(r + z) at both spec and Rust model levels.",
@@ -120,14 +124,16 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Proves UseHint(MakeHint(z, r), r) = HighBits(r + z) at both spec and Rust model levels.",
-              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-hints-reconstruct/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-hints-reconstruct/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
         },
         {
           "id": "mldsa-hint-canonical",
-          "claim": "Non-canonical / malleable signature hint decoding (HintBitPack / HintBitUnpack, Algs 20-21)",
+          "claim": "HintBitPack / HintBitUnpack (Algs 20-21) form a canonical bijection and strictly reject all malformed/malleable encodings",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Full bijection + non-malleability + strict rejection of all 4 malformed classes across ML-DSA-44/65/87.",
@@ -143,7 +149,9 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Full bijection + non-malleability + strict rejection of all 4 malformed classes across ML-DSA-44/65/87.",
-              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-hint-canonical/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-hint-canonical/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
@@ -200,7 +208,7 @@ window.LEFT_TO_BREAK_DATA = {
       "rows": [
         {
           "id": "mlkem-compress",
-          "claim": "Compress / Decompress rounding error or u64/u32 integer overflow (all d <= 11)",
+          "claim": "Compress / Decompress (all d <= 11) match exact FIPS 203 rational rounding without u64/u32 overflow",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Proved exact rational rounding + no overflow for all canonical inputs.",
@@ -216,14 +224,16 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Proved exact rational rounding + no overflow for all canonical inputs.",
-              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-compress/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-compress/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
         },
         {
           "id": "mlkem-encoding",
-          "claim": "Non-canonical 12-bit encapsulation-key acceptance (ByteEncode_12 / ByteDecode_12)",
+          "claim": "ByteEncode_12 / ByteDecode_12 form a bijection and encapsulation-key re-encode accepts iff every 12-bit field < 3329",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329.",
@@ -239,14 +249,16 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329.",
-              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-encoding/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-encoding/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
         },
         {
           "id": "mlkem-modular-ntt-bounds",
-          "claim": "Montgomery / i16 Barrett reduction, butterfly overflow, or K <= 4 accumulation overflow",
+          "claim": "Montgomery / i16 Barrett reduction, butterfly arithmetic, and K <= 4 accumulation stay within bounds without overflow",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub.",
@@ -262,7 +274,9 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub.",
-              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-modular-ntt-bounds/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-modular-ntt-bounds/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
@@ -285,7 +299,9 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Formal counterexample at x = 23,419,515 (returns 3329). Unreachable in ml-kem (inputs <= 11,075,584).",
-              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-barrett-boundary/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-barrett-boundary/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "disproved"
@@ -344,7 +360,7 @@ window.LEFT_TO_BREAK_DATA = {
       "name": "rustls-webpki",
       "category": "Web PKI / TLS",
       "upstream_repo": "https://github.com/rustls/webpki",
-      "pinned_commit": "8a6733bc",
+      "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
       "spec": "RFC 5280 (X.509 Name Constraints & DER)",
       "summary": "Pure-Rust X.509 certificate verification library used across the Rust TLS ecosystem.",
       "proposed_by": "SamuelReeder",
@@ -352,7 +368,7 @@ window.LEFT_TO_BREAK_DATA = {
       "rows": [
         {
           "id": "webpki-name-constraints",
-          "claim": "Excluded-subtree bypass, missing permitted-subtree match, IPv4/IPv6 CIDR mask bug, DNS partial-label spoof, or non-canonical DER length",
+          "claim": "Name constraints enforce excluded-subtree dominance, permitted-subtree matching, IPv4/IPv6 CIDR masks, DNS label boundaries, and canonical DER lengths",
           "kind": "claim",
           "verifier": "Lean 4.33.1",
           "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1.",
@@ -368,7 +384,9 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustls-webpki/Conformance.lean",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1.",
-              "_file": "ledger/submissions/rustls-webpki/webpki-name-constraints/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustls-webpki/webpki-name-constraints/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": true
             }
           ],
           "status": "proved"
@@ -391,7 +409,9 @@ window.LEFT_TO_BREAK_DATA = {
               "artifact": "proofs/rustls-webpki/README.md",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Confirmed over-rejection (intentional stricter-than-spec policy, tracked in rustls/webpki#538 WONTFIX).",
-              "_file": "ledger/submissions/rustls-webpki/webpki-rollover/001-samuelreeder.json"
+              "_file": "ledger/submissions/rustls-webpki/webpki-rollover/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": false
             }
           ],
           "status": "disproved"
@@ -422,7 +442,7 @@ window.LEFT_TO_BREAK_DATA = {
       "name": "Self Protocol ZK-Passport",
       "category": "ZK Circuits",
       "upstream_repo": "https://github.com/selfxyz/self",
-      "pinned_commit": "8caba40b",
+      "pinned_commit": "8caba40bb6638f1a57d92d877695292be246a231",
       "spec": "ICAO 9303 ePassport + BN254 R1CS Soundness",
       "summary": "Circom ZK-proof-of-personhood circuits verifying ePassport dates, ages, and selective disclosures.",
       "proposed_by": "SamuelReeder",
@@ -443,9 +463,12 @@ window.LEFT_TO_BREAK_DATA = {
               "model": "Opus 5.5",
               "verifier": "Z3 + raw R1CS replay",
               "theorems": 40,
+              "artifact": "proofs/self-zkpassport/README.md",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "40 BN254 F_p checks in 32.7s using proved raw-R1CS summary lemmas (L0-L0d).",
-              "_file": "ledger/submissions/self-zkpassport/self-gadgets-z3/001-samuelreeder.json"
+              "_file": "ledger/submissions/self-zkpassport/self-gadgets-z3/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": false
             }
           ],
           "status": "proved"
@@ -465,9 +488,12 @@ window.LEFT_TO_BREAK_DATA = {
               "model": "Opus 5.5",
               "verifier": "Z3 + 105/105 raw R1CS witness",
               "theorems": 1,
+              "artifact": "proofs/self-zkpassport/README.md",
               "submitted_at": "2026-11-30T14:45:00Z",
               "notes": "Safe through 2032 (curYY <= 32); disproved for curYY >= 33 (e.g., 2051 with majority=18 returns out=1).",
-              "_file": "ledger/submissions/self-zkpassport/self-isolderthan-2033/001-samuelreeder.json"
+              "_file": "ledger/submissions/self-zkpassport/self-isolderthan-2033/001-samuelreeder.json",
+              "_order_ts": "2026-11-30T14:58:16-05:00",
+              "ci_verified": false
             }
           ],
           "status": "disproved"
@@ -687,7 +713,7 @@ window.LEFT_TO_BREAK_DATA = {
       "target_name": "rustls-webpki",
       "category": "Web PKI / TLS",
       "upstream_repo": "https://github.com/rustls/webpki",
-      "pinned_commit": "8a6733bc",
+      "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
       "spec": "RFC 5280 (X.509 Name Constraints & DER)",
       "row_id": "webpki-path-building",
       "status": "open",
@@ -702,7 +728,7 @@ window.LEFT_TO_BREAK_DATA = {
       "target_name": "Self Protocol ZK-Passport",
       "category": "ZK Circuits",
       "upstream_repo": "https://github.com/selfxyz/self",
-      "pinned_commit": "8caba40b",
+      "pinned_commit": "8caba40bb6638f1a57d92d877695292be246a231",
       "spec": "ICAO 9303 ePassport + BN254 R1CS Soundness",
       "row_id": "self-rsa-ecdsa-limbs",
       "status": "open",

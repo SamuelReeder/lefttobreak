@@ -1,0 +1,4 @@
+# Maintainer review required for verifier, CI, and target definitions
+/scripts/ @SamuelReeder
+/.github/ @SamuelReeder
+/ledger/targets/ @SamuelReeder

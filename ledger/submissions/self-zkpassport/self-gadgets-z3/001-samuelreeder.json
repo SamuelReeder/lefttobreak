@@ -6,6 +6,7 @@
   "model": "Opus 5.5",
   "verifier": "Z3 + raw R1CS replay",
   "theorems": 40,
+  "artifact": "proofs/self-zkpassport/README.md",
   "submitted_at": "2026-11-30T14:45:00Z",
   "notes": "40 BN254 F_p checks in 32.7s using proved raw-R1CS summary lemmas (L0-L0d)."
 }

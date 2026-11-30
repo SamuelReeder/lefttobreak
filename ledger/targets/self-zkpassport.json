@@ -3,7 +3,7 @@
   "name": "Self Protocol ZK-Passport",
   "category": "ZK Circuits",
   "upstream_repo": "https://github.com/selfxyz/self",
-  "pinned_commit": "8caba40b",
+  "pinned_commit": "8caba40bb6638f1a57d92d877695292be246a231",
   "spec": "ICAO 9303 ePassport + BN254 R1CS Soundness",
   "summary": "Circom ZK-proof-of-personhood circuits verifying ePassport dates, ages, and selective disclosures.",
   "proposed_by": "SamuelReeder",

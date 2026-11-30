@@ -4,8 +4,8 @@ Target: `RustCrypto/signatures` (`ml-dsa`) at `c361a24d2360fc07ba6b5107fbf5aa94c
 Toolchain: `leanprover/lean4:v4.33.1`. Zero external dependencies (no Mathlib).
 
 ```bash
-cd workspaces/rustcrypto-ml-dsa-encoding/proof
-PATH=/home/sreeder/.elan/bin:$PATH lake build     # 0 warnings, 0 sorry (~11.6s clean)
+cd proofs/rustcrypto-ml-dsa
+lake build     # 0 warnings, 0 sorry (~11.6s clean)
 ```
 
 Files: `Spec.lean` (FIPS 204 Algorithms 20, 21, 35–40), `RustModel.lean` (hand-translated Rust model using the `Option` monad for debug-panic freedom), `Proofs.lean` (32 exported theorems + `#print axioms` for every theorem).
@@ -38,7 +38,7 @@ Files: `Spec.lean` (FIPS 204 Algorithms 20, 21, 35–40), `RustModel.lean` (hand
 | Layer | Status |
 |---|---|
 | Spec fidelity (`Spec.lean`) | Hand-written from FIPS 204 §2.3, Table 1, Algorithms 20, 21, and 35–40 |
-| Rust → Lean translation | **Hand-translated** (no Aeneas/`hax` extraction), paired with live compiled Rust differential conformance tests against `libcrux-ml-dsa` in `workspaces/rustcrypto-ml-dsa-encoding/harness/diff/` |
+| Rust → Lean translation | **Hand-translated** (no Aeneas/`hax` extraction), paired with live compiled Rust differential conformance tests against `libcrux-ml-dsa` |
 | Compiler / hardware | Assumed (`rustc`/LLVM codegen, two's-complement x86_64) |
 | Constant-time | Out of scope (functional equivalence only) |
 | Proof kernel | Lean 4.33.1 standard kernel (`[propext, Classical.choice, Quot.sound]`); zero external deps, no `native_decide`/`bv_decide`/`ofReduceBool` |

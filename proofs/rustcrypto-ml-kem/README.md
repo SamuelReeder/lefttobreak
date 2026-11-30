@@ -3,8 +3,8 @@
 Target: `RustCrypto/KEMs` at `b26db85a9b44e532a0167333ce34743b6886e22c`. Toolchain: `leanprover/lean4:v4.33.1`. No external dependencies (no Mathlib).
 
 ```bash
-cd workspaces/rustcrypto-ml-kem-diff/proof
-PATH=/home/sreeder/.elan/bin:$PATH lake build     # 0 warnings, 0 sorry
+cd proofs/rustcrypto-ml-kem
+lake build     # 0 warnings, 0 sorry
 ```
 
 Files: `Spec.lean` (FIPS 203 math), `RustModel.lean` (hand translation of the Rust), `Proofs.lean` (theorems plus a `#print axioms` line for each).

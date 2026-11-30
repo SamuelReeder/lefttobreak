@@ -3,7 +3,7 @@
   "name": "rustls-webpki",
   "category": "Web PKI / TLS",
   "upstream_repo": "https://github.com/rustls/webpki",
-  "pinned_commit": "8a6733bc",
+  "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
   "spec": "RFC 5280 (X.509 Name Constraints & DER)",
   "summary": "Pure-Rust X.509 certificate verification library used across the Rust TLS ecosystem.",
   "proposed_by": "SamuelReeder",
@@ -11,7 +11,7 @@
   "rows": [
     {
       "id": "webpki-name-constraints",
-      "claim": "Excluded-subtree bypass, missing permitted-subtree match, IPv4/IPv6 CIDR mask bug, DNS partial-label spoof, or non-canonical DER length",
+      "claim": "Name constraints enforce excluded-subtree dominance, permitted-subtree matching, IPv4/IPv6 CIDR masks, DNS label boundaries, and canonical DER lengths",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1."

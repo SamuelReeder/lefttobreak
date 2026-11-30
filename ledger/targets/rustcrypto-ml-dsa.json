@@ -11,28 +11,28 @@
   "rows": [
     {
       "id": "mldsa-power2round",
-      "claim": "Power2Round (Alg 35) overflow, range violation, or modular reconstruction error",
+      "claim": "Power2Round (Alg 35) is panic-free, within spec bounds, and satisfies (r1 * 2^13 + r0) mod q = r for all r < q",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Panic freedom, exact spec match, bounds, and (r1*2^13 + r0) % Q = r for all r < Q."
     },
     {
       "id": "mldsa-decompose",
-      "claim": "Decompose / HighBits / LowBits (Algs 36-38), Barrett / ct_div, or r - r0 = q - 1 wrap bug",
+      "claim": "Decompose / HighBits / LowBits (Algs 36-38), Barrett / ct_div, and the r - r0 = q - 1 wrap case match FIPS 204",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Proved for both gamma2 = 95,232 (ML-DSA-44) and 261,888 (ML-DSA-65/87), including wrap-around edge case."
     },
     {
       "id": "mldsa-hints-reconstruct",
-      "claim": "MakeHint / UseHint (Algs 39-40) mismatch or hint-reconstruction failure for ||z||_inf <= gamma2",
+      "claim": "MakeHint / UseHint (Algs 39-40) match FIPS 204 and satisfy UseHint(MakeHint(z, r), r) = HighBits(r + z) for ||z||_inf <= gamma2",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Proves UseHint(MakeHint(z, r), r) = HighBits(r + z) at both spec and Rust model levels."
     },
     {
       "id": "mldsa-hint-canonical",
-      "claim": "Non-canonical / malleable signature hint decoding (HintBitPack / HintBitUnpack, Algs 20-21)",
+      "claim": "HintBitPack / HintBitUnpack (Algs 20-21) form a canonical bijection and strictly reject all malformed/malleable encodings",
       "kind": "claim",
       "verifier": "Lean 4.33.1",
       "notes": "Full bijection + non-malleability + strict rejection of all 4 malformed classes across ML-DSA-44/65/87."

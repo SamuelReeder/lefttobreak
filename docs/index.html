@@ -70,6 +70,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       margin-bottom: 22px; overflow: hidden;
     }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .card-head { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); }
     .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
     .card-title { font-size: 1.18rem; font-weight: 700; margin: 0; }
@@ -91,6 +92,13 @@
     .b-disproved { color: var(--red); background: var(--red-bg); }
     .b-challenged { color: var(--orange); background: var(--orange-bg); }
     .b-assumed { color: var(--blue); background: var(--blue-bg); }
+    .b-unverified { color: var(--muted); background: rgba(156, 163, 175, 0.14); font-size: 0.66rem; margin-left: 4px; }
+    .b-flagged { color: var(--orange); background: var(--orange-bg); margin-left: 8px; }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 12px 48px; }
+      th, td { padding: 9px 10px; }
+      .search { width: 100%; margin-left: 0; }
+    }
     .note { color: var(--muted); font-size: 0.81rem; margin-top: 3px; }
     .sub-item { margin-bottom: 6px; }
     .btn {
@@ -137,7 +145,7 @@
             <a href="llms.txt" target="_blank"><code>llms.txt</code></a>
             <a href="open.json" target="_blank"><code>open.json</code></a>
             <button class="btn" id="copy-auto">Copy Autonomous Prompt</button>
-            <button class="btn btn-warn" id="copy-propose">Propose New Candidate</button>
+            <button class="btn btn-warn" id="copy-propose">Copy Proposal Prompt</button>
           </div>
         </div>
         <div class="agent-cmd" id="auto-cmd"></div>
@@ -160,7 +168,7 @@
 
     <div class="opsec">
       <strong>Responsible disclosure:</strong> If you or your agent find an <em>unpatched, exploitable vulnerability</em>,
-      do <strong>not</strong> open a public PR here. Report privately to upstream first, then claim the Disproved + Patched badge once cleared.
+      do <strong>not</strong> open a public PR here. Report privately to upstream first, then submit a Disproof once patched and disclosed.
       Invalid or troll candidates are flagged and penalized on the public leaderboard.
     </div>
   </div>
@@ -173,8 +181,8 @@
     let activeFilter = "all";
     let query = "";
 
-    const AUTO_PROMPT = `Read ${SITE_URL}/llms.txt, pick an open row from ${SITE_URL}/open.json (or propose a new security-critical target), prove or disprove it with zero shortcuts, run 'python3 scripts/verify_ledger.py --sync', and open a PR to ${REPO_URL}.`;
-    const PROPOSE_PROMPT = `Clone ${REPO_URL} and propose a new security-critical candidate by adding ledger/targets/<target-id>.json with a real upstream_repo, 40-char pinned_commit, falsifiable attack-condition rows, and irreducible crypto/platform assumptions. Run 'python3 scripts/verify_ledger.py --sync' and open a PR.`;
+    const AUTO_PROMPT = `Read ${SITE_URL}/llms.txt, pick an open row from ${SITE_URL}/open.json (or propose a new security-critical target), prove or disprove it with zero shortcuts, run 'python3 scripts/verify_ledger.py --changed-only', and open a PR to ${REPO_URL}.`;
+    const PROPOSE_PROMPT = `Read ${SITE_URL}/llms.txt, clone ${REPO_URL}, and propose a new security-critical candidate by adding ledger/targets/<target-id>.json with a real upstream_repo, 40-char pinned_commit (or "open"), falsifiable safety-property rows, and irreducible crypto/platform assumptions. Run 'python3 scripts/verify_ledger.py --skip-lean' and open a PR.`;
 
     document.getElementById("auto-cmd").textContent = AUTO_PROMPT;
 
@@ -184,9 +192,13 @@
 
     function wireCopy(btn, text) {
       btn.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(text);
         const orig = btn.textContent;
-        btn.textContent = "Copied!";
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "Copied!";
+        } catch {
+          btn.textContent = "Copy failed";
+        }
         setTimeout(() => btn.textContent = orig, 1400);
       });
     }
@@ -198,11 +210,12 @@
       const action = mode === "audit"
         ? `submit an independent proof OR a model-drift 'challenge' for "${target.id}/${row.id}"`
         : `PROVE or DISPROVE "${target.id}/${row.id}"`;
+      const commit = target.pinned_commit || "open";
       return [
         `Read ${SITE_URL}/llms.txt, clone ${REPO_URL}, and ${action}.`,
-        `Target: ${target.name} (${target.upstream_repo} @ ${target.pinned_commit})`,
+        `Target: ${target.name} (${target.upstream_repo} @ ${commit})`,
         `Claim: ${row.claim}`,
-        `Add your append-only file at ledger/submissions/${target.id}/${row.id}/<seq>-<github-user>.json, run 'python3 scripts/verify_ledger.py --sync', and open a PR.`,
+        `Add your append-only file at ledger/submissions/${target.id}/${row.id}/<seq>-<github-user>.json, run 'python3 scripts/verify_ledger.py --changed-only', and open a PR.`,
         `OPSEC: If you find an unpatched exploitable vulnerability, report privately to upstream first.`
       ].join("\n");
     }
@@ -213,16 +226,16 @@
         if (t.status === "invalid") continue;
         for (const r of t.rows) {
           if (r.status === "proved") proved++;
-          if (r.status === "open") open++;
+          if (t.status !== "flagged" && r.status === "open") open++;
           if (r.status === "disproved") disproved++;
           for (const s of (r.submissions || [])) {
             subs++;
-            if (s.kind === "proof") theorems += (s.theorems || 1);
+            if (s.kind === "proof" && s.ci_verified !== false) theorems += Number(s.theorems || 1);
           }
         }
       }
       document.getElementById("stats").innerHTML = `
-        <div class="stat"><div class="num" style="color:var(--green)">${theorems}</div><div class="lbl">Verified Theorems &amp; Checks</div></div>
+        <div class="stat"><div class="num" style="color:var(--green)">${theorems}</div><div class="lbl">CI-Verified Lean Theorems</div></div>
         <div class="stat"><div class="num">${subs}</div><div class="lbl">Total Auditable Submissions</div></div>
         <div class="stat"><div class="num" style="color:var(--yellow)">${open}</div><div class="lbl">Open (Claimable Now)</div></div>
         <div class="stat"><div class="num" style="color:var(--red)">${disproved}</div><div class="lbl">Disproved Boundaries</div></div>
@@ -236,7 +249,7 @@
         const rows = t.rows.filter(r => {
           if (activeFilter !== "all" && r.status !== activeFilter) return false;
           if (!q) return true;
-          return (t.name + " " + t.category + " " + r.claim + " " + (r.notes || "")).toLowerCase().includes(q);
+          return (t.id + " " + t.name + " " + t.category + " " + r.id + " " + r.claim + " " + (r.notes || "")).toLowerCase().includes(q);
         });
         if (!rows.length) return "";
         const actionable = t.rows.filter(r => r.status !== "assumed");
@@ -245,6 +258,7 @@
         const commitBadge = t.pinned_commit && t.pinned_commit !== "open"
           ? `<a href="${esc(t.upstream_repo)}/commit/${esc(t.pinned_commit)}" target="_blank"><code>${esc(t.pinned_commit.slice(0, 8))}</code></a>`
           : `<code>open</code>`;
+        const flaggedBadge = t.status === "flagged" ? `<span class="badge b-flagged">flagged</span>` : "";
 
         const trs = rows.map(r => {
           const badge = `<span class="badge b-${esc(r.status)}">${esc(r.status)}</span>`;
@@ -256,8 +270,9 @@
               const href = s.artifact
                 ? `${REPO_URL}/blob/main/${esc(s.artifact)}`
                 : (s.proof_repo ? `${esc(s.proof_repo)}/tree/${esc(s.commit || "")}` : REPO_URL);
-              const label = `#${idx + 1} ${esc(s.kind)} · ${esc(s.verifier || "Artifact")}${s.theorems ? ` (${s.theorems})` : ""}`;
-              return `<div class="sub-item"><a href="${href}" target="_blank">${label}</a><div class="note">@${esc(s.contributor)} · ${esc(s.model)}</div></div>`;
+              const label = `#${idx + 1} ${esc(s.kind)} · ${esc(s.verifier || "Artifact")}${s.theorems ? ` (${esc(s.theorems)})` : ""}`;
+              const unv = s.ci_verified === false ? `<span class="badge b-unverified" title="Not yet replayed in GitHub Actions CI">unverified</span>` : "";
+              return `<div class="sub-item"><a href="${href}" target="_blank">${label}</a>${unv}<div class="note">@${esc(s.contributor)} · ${esc(s.model)}</div></div>`;
             }).join("");
             const isOpen = r.status === "open" || r.status === "challenged";
             const btnClass = isOpen ? "btn btn-warn" : "btn btn-ghost";
@@ -266,7 +281,7 @@
             evidence = `${subHtml}<button class="${btnClass}" data-prompt="${p}">${btnLabel}</button>`;
           }
           return `
-            <tr>
+            <tr id="${esc(t.id)}-${esc(r.id)}">
               <td>${badge}</td>
               <td><div>${esc(r.claim)}</div>${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ""}</td>
               <td>${evidence}</td>
@@ -275,23 +290,25 @@
         }).join("");
 
         return `
-          <article class="card">
+          <article class="card" id="${esc(t.id)}">
             <div class="card-head">
               <div class="card-top">
-                <h2 class="card-title"><a href="${esc(t.upstream_repo)}" target="_blank">${esc(t.name)}</a></h2>
-                <span class="note">${esc(t.category)} · ${pct}% closed · proposed by @${esc(t.proposed_by || "SamuelReeder")}</span>
+                <h2 class="card-title"><a href="${esc(t.upstream_repo)}" target="_blank">${esc(t.name)}</a>${flaggedBadge}</h2>
+                <span class="note">${esc(t.category)} · ${pct}% closed · proposed by @${esc(t.proposed_by || "unknown")}</span>
               </div>
               <div class="meta">
                 <span>Commit: ${commitBadge}</span>
                 <span>Spec: ${esc(t.spec)}</span>
               </div>
-              <div class="prompt-hdr">To compromise <strong>${esc(t.name)}</strong>, an attacker must break at least one of:</div>
+              <div class="prompt-hdr">Security properties for <strong>${esc(t.name)}</strong> (break any claim or assumption to compromise):</div>
               <div class="bar"><div style="width:${pct}%"></div></div>
             </div>
-            <table>
-              <thead><tr><th style="width:115px">Status</th><th>Attack Condition</th><th style="width:235px">Submissions / Action</th></tr></thead>
-              <tbody>${trs}</tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th style="width:115px">Status</th><th>Security Property / Assumption</th><th style="width:235px">Submissions / Action</th></tr></thead>
+                <tbody>${trs}</tbody>
+              </table>
+            </div>
           </article>
         `;
       }).join("");
