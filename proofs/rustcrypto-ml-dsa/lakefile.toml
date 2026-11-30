@@ -1,0 +1,10 @@
+name = "mldsa_proof"
+version = "0.1.0"
+defaultTargets = ["MlDsaProof"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "MlDsaProof"
+roots = ["Spec", "RustModel", "Proofs"]

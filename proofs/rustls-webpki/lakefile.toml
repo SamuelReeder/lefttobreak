@@ -1,0 +1,9 @@
+name = "webpki-conformance"
+version = "0.1.0"
+defaultTargets = ["Conformance"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Conformance"
