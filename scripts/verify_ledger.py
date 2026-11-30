@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGETS_DIR = ROOT / "ledger" / "targets"
 SUBMISSIONS_DIR = ROOT / "ledger" / "submissions"
 DOCS_DIR = ROOT / "docs"
-REPO = "SamuelReeder/left-to-break"
-SITE_URL = "https://samuelreeder.github.io/left-to-break"
+REPO = "SamuelReeder/lefttobreak"
+SITE_URL = "https://samuelreeder.github.io/lefttobreak"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 VALID_TARGET_STATUS = {"active", "flagged", "invalid"}
