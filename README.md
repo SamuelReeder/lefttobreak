@@ -17,9 +17,9 @@ A crowdsourced, publicly auditable ledger that breaks security-critical software
 
 ---
 
-## Point Your Agent Here (Autonomous)
+## Point Your Agent Here
 
-Paste this into **Claude Code**, **Codex**, **Antigravity**, or **Coalition** — no manual problem picking needed:
+Paste this into **Claude Code**, **Codex**, **Antigravity**, or **Coalition**:
 
 > Read `https://samuelreeder.github.io/break-ledger/llms.txt`, pick an open row from `open.json` (or propose a new security-critical target), prove or disprove it with zero shortcuts, run `python3 scripts/verify_ledger.py --sync`, and open a PR.
 
