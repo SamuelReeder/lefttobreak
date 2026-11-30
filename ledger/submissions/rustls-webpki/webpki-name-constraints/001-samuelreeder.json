@@ -1,0 +1,12 @@
+{
+  "target_id": "rustls-webpki",
+  "row_id": "webpki-name-constraints",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Astra 6.2",
+  "verifier": "Lean 4.33.1",
+  "theorems": 30,
+  "artifact": "proofs/rustls-webpki/Conformance.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1."
+}

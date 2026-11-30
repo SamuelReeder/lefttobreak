@@ -1,0 +1,35 @@
+{
+  "id": "zkemail-dkim-circuits",
+  "name": "zk-email-verify",
+  "category": "ZK Circuits",
+  "upstream_repo": "https://github.com/zkemail/zk-email-verify",
+  "pinned_commit": "open",
+  "spec": "RFC 6376 (DKIM) + BN254 R1CS Soundness",
+  "summary": "Circom circuits proving DKIM-signed email headers, Base64 decoding, and regex extractions.",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "zkemail-base64-unique",
+      "claim": "Base64 decoding & padding constraints admit a unique canonical witness per decoded byte string",
+      "kind": "claim",
+      "verifier": "Z3 + raw R1CS replay",
+      "difficulty": "medium",
+      "notes": "Claimable with Z3 proof or concrete multi-witness R1CS counterexample."
+    },
+    {
+      "id": "zkemail-sha256-padding",
+      "claim": "Dynamic SHA-256 padding and SelectSubArray bounds prevent header-boundary smuggling",
+      "kind": "claim",
+      "verifier": "Z3 + raw R1CS replay",
+      "difficulty": "hard",
+      "notes": "If you find an unpatched exploitable bug, disclose privately to zkemail first!"
+    },
+    {
+      "id": "zkemail-crypto-hardness",
+      "claim": "Break BN254 Groth16 soundness, RSA-2048 DKIM keys, or DNSSEC/mail-provider DKIM signing",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic assumption."
+    }
+  ]
+}

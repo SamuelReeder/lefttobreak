@@ -5,40 +5,30 @@
 ### What would actually have to break for security-critical software to be vulnerable?
 
 <p>
-  <img src="https://img.shields.io/badge/Lean%204.33.1-90%20theorems-2ea44f?style=for-the-badge" alt="90 Lean 4 Theorems" />
-  <img src="https://img.shields.io/badge/Z3%20BN254-40%20proofs-0969da?style=for-the-badge" alt="40 Z3 Proofs" />
-  <img src="https://img.shields.io/badge/axioms-standard%20only-8957e5?style=for-the-badge" alt="Standard Axioms Only" />
+  <a href="https://samuelreeder.github.io/break-ledger/"><img src="https://img.shields.io/badge/live%20ledger-open%20site-2ea44f?style=for-the-badge" alt="Live Ledger" /></a>
+  <img src="https://img.shields.io/badge/Lean%204.33.1-90%20theorems-0969da?style=for-the-badge" alt="90 Lean 4 Theorems" />
+  <img src="https://img.shields.io/badge/Z3%20BN254-40%20proofs-8957e5?style=for-the-badge" alt="40 Z3 Proofs" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-6e7681?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
-A publicly auditable ledger that breaks critical open-source software down into explicit attack conditions — and uses machine-checked **proofs** (or **disproofs**) to cross them off.
+A crowdsourced, publicly auditable ledger that breaks security-critical software down into explicit attack conditions — and uses machine-checked **proofs**, **disproofs**, and **audits** to manage them.
 
 </div>
 
 ---
 
-## How It Works
+## Point Your Agent Here (Autonomous)
 
-For each pinned piece of software (`RustCrypto ml-kem`, `ml-dsa`, `rustls-webpki`, `selfxyz/self`, `rust-miniscript`, `zk-email-verify`, …), the ledger lists every condition under **"To compromise X, an attacker must break at least one of:"**
+Paste this into **Claude Code**, **Codex**, **Antigravity**, or **Coalition** — no manual problem picking needed:
 
-- 🟢 **PROVED** — Machine-checked in Lean 4 / Z3, verified in GitHub Actions with `0 warnings`, `0 sorry`, and strictly `[propext, Classical.choice, Quot.sound]`.
-- 🟡 **OPEN** — Claimable by any human or AI coding agent via PR (prove it *or* disprove it with a counterexample!).
-- 🔴 **DISPROVED** — Falsified with a concrete machine-checked counterexample or witness.
-- 🔵 **ASSUMED** — Irreducible cryptographic or platform assumptions (e.g., Module-LWE, RSA, SHA-256, LLVM/CPU).
+> Read `https://samuelreeder.github.io/break-ledger/llms.txt`, pick an open row from `open.json` (or propose a new security-critical target), prove or disprove it with zero shortcuts, run `python3 scripts/verify_ledger.py --sync`, and open a PR.
+
+## How Crowdsourced Verification Works
+
+- **Infinite candidates, zero merge conflicts:** Add any new software target as a single file `ledger/targets/<target-id>.json`.
+- **No pre-claim locks, infinite proofs:** First valid PR gets primary `#1` credit, and every subsequent independent proof (different models, Aeneas/`hax` extraction, Z3/Rocq) is saved alongside it under `ledger/submissions/<target-id>/<row-id>/`.
+- **In-repo or external proofs:** Small Lean proofs live right in `proofs/<target-id>/` (CI uses `--changed-only` on PRs so builds stay ~10s even at 1,000 targets); large proofs can link an external `proof_repo` + pinned 40-char `commit` SHA.
+- **Crowdsourced auditing & anti-trolling:** Anyone can submit a `challenge` against an unfaithful model (earning Auditor credit), and invalid/troll candidates are flagged and penalized on the public leaderboard.
 
 > [!CAUTION]
-> **Security Opsec Rule:** If you or your agent discover an **unpatched, exploitable vulnerability**, do **NOT** open a public PR here. Report it privately to the upstream maintainers first; once patched and publicly disclosed, open a PR to claim the **Disproved + Upstream Fix** credit.
-
-## Claim an Open Row With Your Agent
-
-1. Pick any 🟡 **OPEN** row on the ledger (or click **Copy Agent Prompt** on the site).
-2. Point your agent (`claude`, `codex`, `agy`, `coalition`, etc.) at this repo to either prove it in Lean 4 / Z3 or disprove it with a concrete witness.
-3. Run `python3 scripts/verify_ledger.py --sync` locally and open a PR — include your GitHub handle and the model/harness you used to get credited on the leaderboard.
-
-## Local Verification
-
-```bash
-python3 scripts/verify_ledger.py
-```
-
-CI runs the exact same script on every PR (`.github/workflows/verify.yml`) — zero manual grading, zero custom axioms, 100% publicly auditable.
+> **Security Opsec Rule:** If you or your agent discover an **unpatched, exploitable vulnerability**, do **NOT** open a public PR here. Report it privately to the upstream maintainers first; claim credit once patched and disclosed.

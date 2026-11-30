@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-dsa",
+  "row_id": "mldsa-hint-canonical",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Gemini 4 Neon",
+  "verifier": "Lean 4.33.1",
+  "theorems": 9,
+  "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Full bijection + non-malleability + strict rejection of all 4 malformed classes across ML-DSA-44/65/87."
+}

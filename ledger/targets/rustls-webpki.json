@@ -1,0 +1,42 @@
+{
+  "id": "rustls-webpki",
+  "name": "rustls-webpki",
+  "category": "Web PKI / TLS",
+  "upstream_repo": "https://github.com/rustls/webpki",
+  "pinned_commit": "8a6733bc",
+  "spec": "RFC 5280 (X.509 Name Constraints & DER)",
+  "summary": "Pure-Rust X.509 certificate verification library used across the Rust TLS ecosystem.",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "webpki-name-constraints",
+      "claim": "Excluded-subtree bypass, missing permitted-subtree match, IPv4/IPv6 CIDR mask bug, DNS partial-label spoof, or non-canonical DER length",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1."
+    },
+    {
+      "id": "webpki-rollover",
+      "claim": "Non-final self-issued rollover intermediates are exempt from name constraints per RFC 5280 \u00a74.2.1.10",
+      "kind": "claim",
+      "verifier": "Rust integration test",
+      "notes": "Confirmed over-rejection (intentional stricter-than-spec policy, tracked in rustls/webpki#538 WONTFIX)."
+    },
+    {
+      "id": "webpki-path-building",
+      "claim": "Certificate chain path-building termination, depth-limit enforcement, and key-usage/EKU checks",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "difficulty": "medium",
+      "notes": "Path-building state machine beyond single-step name-constraint matching is not yet formalized."
+    },
+    {
+      "id": "webpki-crypto-hardness",
+      "claim": "Forge RSA / ECDSA / Ed25519 signatures or compromise a trusted Root CA",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic & PKI trust-store assumption."
+    }
+  ],
+  "proof_dir": "proofs/rustls-webpki"
+}

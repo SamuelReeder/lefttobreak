@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-modular-ntt-bounds",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 13,
+  "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub."
+}

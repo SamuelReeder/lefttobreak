@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-barrett-boundary",
+  "kind": "disproof",
+  "contributor": "SamuelReeder",
+  "model": "Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 1,
+  "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Formal counterexample at x = 23,419,515 (returns 3329). Unreachable in ml-kem (inputs <= 11,075,584)."
+}

@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-dsa",
+  "row_id": "mldsa-hints-reconstruct",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Gemini 4 Neon + Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 8,
+  "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Proves UseHint(MakeHint(z, r), r) = HighBits(r + z) at both spec and Rust model levels."
+}

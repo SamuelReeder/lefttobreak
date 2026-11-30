@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-encoding",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 8,
+  "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329."
+}

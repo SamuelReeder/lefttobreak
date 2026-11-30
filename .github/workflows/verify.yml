@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install elan & Lean 4.33.1
         run: |
@@ -17,4 +19,9 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Verify ledger schema, locked hashes, Lean builds & axioms
-        run: python3 scripts/verify_ledger.py
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/verify_ledger.py --changed-only
+          else
+            python3 scripts/verify_ledger.py
+          fi

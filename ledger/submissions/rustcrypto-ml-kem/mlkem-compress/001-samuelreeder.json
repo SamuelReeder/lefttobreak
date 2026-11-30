@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-compress",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 6,
+  "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Proved exact rational rounding + no overflow for all canonical inputs."
+}

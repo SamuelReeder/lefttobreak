@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-dsa",
+  "row_id": "mldsa-power2round",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Gemini 4 Neon + Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 3,
+  "artifact": "proofs/rustcrypto-ml-dsa/Proofs.lean",
+  "submitted_at": "2026-11-30T14:45:00Z",
+  "notes": "Panic freedom, exact spec match, bounds, and (r1*2^13 + r0) % Q = r for all r < Q."
+}

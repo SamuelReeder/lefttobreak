@@ -17,6 +17,8 @@
       --yellow-bg: rgba(234, 179, 8, 0.14);
       --red: #f87171;
       --red-bg: rgba(248, 113, 113, 0.14);
+      --orange: #fb923c;
+      --orange-bg: rgba(251, 146, 60, 0.14);
       --blue: #60a5fa;
       --blue-bg: rgba(96, 165, 250, 0.12);
       --accent: #a78bfa;
@@ -31,64 +33,90 @@
     }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 20px 72px; }
-    header { margin-bottom: 28px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 34px 20px 72px; }
+    header { margin-bottom: 26px; }
     h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); max-width: 720px; margin: 0 0 18px; font-size: 1.02rem; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 22px; }
-    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-    .stat .num { font-size: 1.6rem; font-weight: 700; }
-    .stat .lbl { font-size: 0.82rem; color: var(--muted); }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px; }
+    .sub { color: var(--muted); max-width: 760px; margin: 0 0 18px; font-size: 1rem; }
+    .agent-box {
+      background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(96,165,250,0.08));
+      border: 1px solid rgba(167,139,250,0.35);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .agent-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .agent-title { font-weight: 700; font-size: 0.96rem; }
+    .agent-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .agent-cmd {
+      background: rgba(11,14,20,0.75); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; color: #ddd6fe; overflow-x: auto;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px; }
+    .stat .num { font-size: 1.55rem; font-weight: 700; }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 22px; }
     .pill {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
     }
-    .pill.active { border-color: var(--accent); background: rgba(167, 139, 250, 0.15); }
+    .pill.active { border-color: var(--accent); background: rgba(167, 139, 250, 0.16); }
     .search {
       margin-left: auto; background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; min-width: 220px;
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; min-width: 210px;
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       margin-bottom: 22px; overflow: hidden;
     }
-    .card-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); }
+    .card-head { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); }
     .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
-    .card-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
-    .meta { font-size: 0.84rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
-    .prompt-hdr { font-size: 0.9rem; color: var(--muted); margin: 12px 0 8px; }
+    .card-title { font-size: 1.18rem; font-weight: 700; margin: 0; }
+    .meta { font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+    .prompt-hdr { font-size: 0.88rem; color: var(--muted); margin: 12px 0 8px; }
     .bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
     .bar > div { height: 100%; background: var(--green); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
     th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: rgba(255,255,255,0.02); }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: rgba(255,255,255,0.02); }
     tr:last-child td { border-bottom: none; }
     .badge {
       display: inline-block; padding: 2px 9px; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
       white-space: nowrap;
     }
     .b-proved { color: var(--green); background: var(--green-bg); }
     .b-open { color: var(--yellow); background: var(--yellow-bg); }
     .b-disproved { color: var(--red); background: var(--red-bg); }
+    .b-challenged { color: var(--orange); background: var(--orange-bg); }
     .b-assumed { color: var(--blue); background: var(--blue-bg); }
-    .note { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+    .note { color: var(--muted); font-size: 0.81rem; margin-top: 3px; }
+    .sub-item { margin-bottom: 6px; }
     .btn {
-      background: rgba(234, 179, 8, 0.16); color: var(--yellow);
-      border: 1px solid rgba(234, 179, 8, 0.4); border-radius: 6px;
-      padding: 4px 10px; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
+      background: rgba(167, 139, 250, 0.16); color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 6px;
+      padding: 5px 10px; font-size: 0.78rem; cursor: pointer; white-space: nowrap;
     }
-    .btn:hover { background: rgba(234, 179, 8, 0.28); }
-    .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+    .btn:hover { background: rgba(167, 139, 250, 0.28); }
+    .btn-warn {
+      background: rgba(234, 179, 8, 0.14); color: var(--yellow);
+      border-color: rgba(234, 179, 8, 0.4);
+    }
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); padding: 3px 8px; font-size: 0.74rem; margin-top: 4px;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 30px; }
     .board { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
     .board h3 { margin: 0 0 10px; font-size: 1rem; }
-    .board-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .board-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
     .board-row:last-child { border-bottom: none; }
     .opsec {
       margin-top: 24px; padding: 12px 16px; border-radius: 10px;
       border: 1px solid rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.07);
-      font-size: 0.86rem; color: #fecaca;
+      font-size: 0.85rem; color: #fecaca;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
   </style>
@@ -99,15 +127,30 @@
       <h1>Break Ledger</h1>
       <p class="sub">
         What would actually have to break for security-critical software to be vulnerable?
-        Every target below is reduced to explicit attack conditions — crossed off by CI-verified
-        Lean 4 / Z3 proofs (strictly standard axioms, zero <code>sorry</code>) or disproved with concrete counterexamples.
+        Crowdsourced, conflict-free, CI-verified ledger of proofs, disproofs, and model audits.
+        No pre-claim locks: first valid PR gets primary <code>#1</code> credit, and every subsequent independent proof or audit is preserved.
       </p>
+
+      <div class="agent-box">
+        <div class="agent-top">
+          <span class="agent-title">Point your AI agent here (zero manual problem picking)</span>
+          <div class="agent-actions">
+            <a href="llms.txt" target="_blank"><code>llms.txt</code></a>
+            <a href="open.json" target="_blank"><code>open.json</code></a>
+            <button class="btn" id="copy-auto">Copy Autonomous Prompt</button>
+            <button class="btn btn-warn" id="copy-propose">Propose New Candidate</button>
+          </div>
+        </div>
+        <div class="agent-cmd" id="auto-cmd"></div>
+      </div>
+
       <div class="stats" id="stats"></div>
       <div class="controls">
         <button class="pill active" data-filter="all">All Rows</button>
-        <button class="pill" data-filter="open">Open (Claimable)</button>
+        <button class="pill" data-filter="open">Open</button>
         <button class="pill" data-filter="proved">Proved</button>
         <button class="pill" data-filter="disproved">Disproved</button>
+        <button class="pill" data-filter="challenged">Challenged</button>
         <input class="search" id="search" type="search" placeholder="Filter targets or claims..." />
       </div>
     </header>
@@ -117,9 +160,9 @@
     <section class="boards" id="boards"></section>
 
     <div class="opsec">
-      <strong>Responsible disclosure:</strong> If you or your agent find an <em>unpatched, exploitable vulnerability</em>
-      on an open row, do <strong>not</strong> open a public PR here. Report it privately to the upstream project first,
-      then claim the verified Disproved + Patched badge once cleared.
+      <strong>Responsible disclosure:</strong> If you or your agent find an <em>unpatched, exploitable vulnerability</em>,
+      do <strong>not</strong> open a public PR here. Report privately to upstream first, then claim the Disproved + Patched badge once cleared.
+      Invalid or troll candidates are flagged and penalized on the public leaderboard.
     </div>
   </div>
 
@@ -127,38 +170,62 @@
   <script>
     const DATA = window.BREAK_LEDGER_DATA;
     const REPO_URL = "https://github.com/" + DATA.repo;
+    const SITE_URL = DATA.site_url;
     let activeFilter = "all";
     let query = "";
+
+    const AUTO_PROMPT = `Read ${SITE_URL}/llms.txt, pick an open row from ${SITE_URL}/open.json (or propose a new security-critical target), prove or disprove it with zero shortcuts, run 'python3 scripts/verify_ledger.py --sync', and open a PR to ${REPO_URL}.`;
+    const PROPOSE_PROMPT = `Clone ${REPO_URL} and propose a new security-critical candidate by adding ledger/targets/<target-id>.json with a real upstream_repo, 40-char pinned_commit, falsifiable attack-condition rows, and irreducible crypto/platform assumptions. Run 'python3 scripts/verify_ledger.py --sync' and open a PR.`;
+
+    document.getElementById("auto-cmd").textContent = AUTO_PROMPT;
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
     }
 
-    function buildAgentPrompt(target, row) {
+    function wireCopy(btn, text) {
+      btn.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = orig, 1400);
+      });
+    }
+
+    wireCopy(document.getElementById("copy-auto"), AUTO_PROMPT);
+    wireCopy(document.getElementById("copy-propose"), PROPOSE_PROMPT);
+
+    function buildRowPrompt(target, row, mode) {
+      const action = mode === "audit"
+        ? `submit an independent proof OR a model-drift 'challenge' for "${target.id}/${row.id}"`
+        : `PROVE or DISPROVE "${target.id}/${row.id}"`;
       return [
-        `Clone ${REPO_URL} and claim open ledger row "${target.id}/${row.id}".`,
+        `Read ${SITE_URL}/llms.txt, clone ${REPO_URL}, and ${action}.`,
         `Target: ${target.name} (${target.upstream_repo} @ ${target.pinned_commit})`,
-        `Claim to PROVE or DISPROVE: ${row.claim}`,
-        `Verifier: ${row.verifier || "Lean 4.33.1 / Z3"}`,
-        `Rules: zero sorry, zero warnings, strictly standard Lean axioms [propext, Classical.choice, Quot.sound] (no native_decide/bv_decide).`,
-        `If you discover an unpatched exploitable vulnerability, STOP and report privately to upstream first.`,
-        `Otherwise update ledger/targets.json with your GitHub handle + model, run 'python3 scripts/verify_ledger.py --sync', and open a PR.`
+        `Claim: ${row.claim}`,
+        `Add your append-only file at ledger/submissions/${target.id}/${row.id}/<seq>-<github-user>.json, run 'python3 scripts/verify_ledger.py --sync', and open a PR.`,
+        `OPSEC: If you find an unpatched exploitable vulnerability, report privately to upstream first.`
       ].join("\n");
     }
 
     function renderStats() {
-      let proved = 0, open = 0, disproved = 0, theorems = 0;
+      let proved = 0, open = 0, disproved = 0, theorems = 0, subs = 0;
       for (const t of DATA.targets) {
+        if (t.status === "invalid") continue;
         for (const r of t.rows) {
-          if (r.status === "proved") { proved++; theorems += (r.theorems || 0); }
+          if (r.status === "proved") proved++;
           if (r.status === "open") open++;
           if (r.status === "disproved") disproved++;
+          for (const s of (r.submissions || [])) {
+            subs++;
+            if (s.kind === "proof") theorems += (s.theorems || 1);
+          }
         }
       }
       document.getElementById("stats").innerHTML = `
         <div class="stat"><div class="num" style="color:var(--green)">${theorems}</div><div class="lbl">Verified Theorems &amp; Checks</div></div>
-        <div class="stat"><div class="num" style="color:var(--green)">${proved}</div><div class="lbl">Proved Conditions</div></div>
-        <div class="stat"><div class="num" style="color:var(--yellow)">${open}</div><div class="lbl">Open (Claimable)</div></div>
+        <div class="stat"><div class="num">${subs}</div><div class="lbl">Total Auditable Submissions</div></div>
+        <div class="stat"><div class="num" style="color:var(--yellow)">${open}</div><div class="lbl">Open (Claimable Now)</div></div>
         <div class="stat"><div class="num" style="color:var(--red)">${disproved}</div><div class="lbl">Disproved Boundaries</div></div>
       `;
     }
@@ -166,16 +233,16 @@
     function renderTargets() {
       const container = document.getElementById("targets");
       const q = query.trim().toLowerCase();
-      const html = DATA.targets.map(t => {
+      const html = DATA.targets.filter(t => t.status !== "invalid").map(t => {
         const rows = t.rows.filter(r => {
           if (activeFilter !== "all" && r.status !== activeFilter) return false;
           if (!q) return true;
           return (t.name + " " + t.category + " " + r.claim + " " + (r.notes || "")).toLowerCase().includes(q);
         });
         if (!rows.length) return "";
-        const totalActionable = t.rows.filter(r => r.status === "proved" || r.status === "open" || r.status === "disproved").length;
-        const doneActionable = t.rows.filter(r => r.status === "proved" || r.status === "disproved").length;
-        const pct = totalActionable ? Math.round((doneActionable / totalActionable) * 100) : 0;
+        const actionable = t.rows.filter(r => r.status !== "assumed");
+        const closed = actionable.filter(r => r.status === "proved" || r.status === "disproved");
+        const pct = actionable.length ? Math.round((closed.length / actionable.length) * 100) : 0;
         const commitBadge = t.pinned_commit && t.pinned_commit !== "open"
           ? `<a href="${esc(t.upstream_repo)}/commit/${esc(t.pinned_commit)}" target="_blank"><code>${esc(t.pinned_commit.slice(0, 8))}</code></a>`
           : `<code>open</code>`;
@@ -183,17 +250,21 @@
         const trs = rows.map(r => {
           const badge = `<span class="badge b-${esc(r.status)}">${esc(r.status)}</span>`;
           let evidence = "";
-          if (r.status === "open") {
-            const p = esc(buildAgentPrompt(t, r));
-            evidence = `<button class="btn" data-prompt="${p}">Copy Agent Prompt</button>` +
-              (r.difficulty ? `<div class="note">${esc(r.verifier || "")} · ${esc(r.difficulty)}</div>` : "");
-          } else if (r.status === "assumed") {
+          if (r.status === "assumed") {
             evidence = `<span class="note">Irreducible TCB</span>`;
           } else {
-            const link = r.artifact ? `<a href="${REPO_URL}/blob/main/${esc(r.artifact)}" target="_blank">${esc(r.verifier || "Artifact")}</a>` : esc(r.verifier || "");
-            const cnt = r.theorems ? ` (${r.theorems})` : "";
-            const credit = [r.contributor ? "@" + r.contributor : "", r.model || ""].filter(Boolean).join(" · ");
-            evidence = `<div>${link}${cnt}</div><div class="note">${esc(credit)}</div>`;
+            const subHtml = (r.submissions || []).map((s, idx) => {
+              const href = s.artifact
+                ? `${REPO_URL}/blob/main/${esc(s.artifact)}`
+                : (s.proof_repo ? `${esc(s.proof_repo)}/tree/${esc(s.commit || "")}` : REPO_URL);
+              const label = `#${idx + 1} ${esc(s.kind)} · ${esc(s.verifier || "Artifact")}${s.theorems ? ` (${s.theorems})` : ""}`;
+              return `<div class="sub-item"><a href="${href}" target="_blank">${label}</a><div class="note">@${esc(s.contributor)} · ${esc(s.model)}</div></div>`;
+            }).join("");
+            const isOpen = r.status === "open" || r.status === "challenged";
+            const btnClass = isOpen ? "btn btn-warn" : "btn btn-ghost";
+            const btnLabel = isOpen ? "Copy Agent Prompt" : "+ Add Proof / Audit";
+            const p = esc(buildRowPrompt(t, r, isOpen ? "open" : "audit"));
+            evidence = `${subHtml}<button class="${btnClass}" data-prompt="${p}">${btnLabel}</button>`;
           }
           return `
             <tr>
@@ -209,7 +280,7 @@
             <div class="card-head">
               <div class="card-top">
                 <h2 class="card-title"><a href="${esc(t.upstream_repo)}" target="_blank">${esc(t.name)}</a></h2>
-                <span class="note">${esc(t.category)} · ${pct}% closed</span>
+                <span class="note">${esc(t.category)} · ${pct}% closed · proposed by @${esc(t.proposed_by || "SamuelReeder")}</span>
               </div>
               <div class="meta">
                 <span>Commit: ${commitBadge}</span>
@@ -219,41 +290,29 @@
               <div class="bar"><div style="width:${pct}%"></div></div>
             </div>
             <table>
-              <thead><tr><th style="width:110px">Status</th><th>Attack Condition</th><th style="width:210px">Evidence / Action</th></tr></thead>
+              <thead><tr><th style="width:115px">Status</th><th>Attack Condition</th><th style="width:235px">Submissions / Action</th></tr></thead>
               <tbody>${trs}</tbody>
             </table>
           </article>
         `;
       }).join("");
       container.innerHTML = html || `<p class="note">No matching ledger rows.</p>`;
-
-      container.querySelectorAll(".btn[data-prompt]").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          await navigator.clipboard.writeText(btn.getAttribute("data-prompt"));
-          const orig = btn.textContent;
-          btn.textContent = "Copied!";
-          setTimeout(() => btn.textContent = orig, 1400);
-        });
+      container.querySelectorAll("button[data-prompt]").forEach(btn => {
+        wireCopy(btn, btn.getAttribute("data-prompt"));
       });
     }
 
     function renderBoards() {
-      const byContrib = {}, byModel = {};
-      for (const t of DATA.targets) {
-        for (const r of t.rows) {
-          if (r.status !== "proved" && r.status !== "disproved") continue;
-          const pts = r.theorems || 1;
-          if (r.contributor) byContrib[r.contributor] = (byContrib[r.contributor] || 0) + pts;
-          if (r.model) byModel[r.model] = (byModel[r.model] || 0) + pts;
-        }
-      }
-      const mk = (title, obj) => {
-        const rows = Object.entries(obj).sort((a, b) => b[1] - a[1])
-          .map(([k, v]) => `<div class="board-row"><span>${esc(k)}</span><strong>${v} checks</strong></div>`).join("");
+      const mk = (title, list, isUser) => {
+        const rows = (list || []).map(item => {
+          const detail = `${item.proofs}p · ${item.disproofs}d · ${item.audits}a${item.penalties ? ` · -${item.penalties} pen` : ""}`;
+          return `<div class="board-row"><span>${isUser ? "@" : ""}${esc(item.name)}</span><span><strong>${item.points} pts</strong> <span class="note">(${detail})</span></span></div>`;
+        }).join("");
         return `<div class="board"><h3>${title}</h3>${rows || '<div class="note">None yet</div>'}</div>`;
       };
       document.getElementById("boards").innerHTML =
-        mk("Top Contributors", byContrib) + mk("Verified Checks by Model", byModel);
+        mk("Contributor Trust Leaderboard", DATA.leaderboards.contributors, true) +
+        mk("Model Leaderboard", DATA.leaderboards.models, false);
     }
 
     document.querySelectorAll(".pill").forEach(p => {
