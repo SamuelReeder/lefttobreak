@@ -1,0 +1,82 @@
+{
+  "id": "rustls-webpki",
+  "name": "rustls-webpki",
+  "category": "Web PKI / TLS",
+  "upstream_repo": "https://github.com/rustls/webpki",
+  "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
+  "spec": "RFC 5280 (X.509 Name Constraints & DER)",
+  "summary": "Pure-Rust X.509 certificate verification library used across the Rust TLS ecosystem.",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "webpki-name-constraints",
+      "claim": "Name constraints enforce excluded-subtree dominance, permitted-subtree matching, IPv4/IPv6 CIDR masks, DNS label boundaries, and canonical DER lengths",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1.",
+      "submissions": [
+        {
+          "target_id": "rustls-webpki",
+          "row_id": "webpki-name-constraints",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Astra 6.2",
+          "verifier": "Lean 4.33.1",
+          "theorems": 30,
+          "artifact": "proofs/rustls-webpki/Conformance.lean",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "30 pure-kernel theorems covering excluded dominance, CIDR masks, DNS label boundaries, and DER lengths up to 2^32 - 1.",
+          "_file": "ledger/submissions/rustls-webpki/webpki-name-constraints/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
+    },
+    {
+      "id": "webpki-rollover",
+      "claim": "Non-final self-issued rollover intermediates are exempt from name constraints per RFC 5280 \u00a74.2.1.10",
+      "kind": "claim",
+      "verifier": "Rust integration test",
+      "notes": "Confirmed over-rejection (intentional stricter-than-spec policy, tracked in rustls/webpki#538 WONTFIX).",
+      "submissions": [
+        {
+          "target_id": "rustls-webpki",
+          "row_id": "webpki-rollover",
+          "kind": "disproof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Rust integration test",
+          "theorems": 1,
+          "artifact": "proofs/rustls-webpki/README.md",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Confirmed over-rejection (intentional stricter-than-spec policy, tracked in rustls/webpki#538 WONTFIX).",
+          "_file": "ledger/submissions/rustls-webpki/webpki-rollover/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": false
+        }
+      ],
+      "status": "disproved"
+    },
+    {
+      "id": "webpki-path-building",
+      "claim": "Certificate chain path-building termination, depth-limit enforcement, and key-usage/EKU checks",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "difficulty": "medium",
+      "notes": "Path-building state machine beyond single-step name-constraint matching is not yet formalized.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "webpki-crypto-hardness",
+      "claim": "Forge RSA / ECDSA / Ed25519 signatures or compromise a trusted Root CA",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic & PKI trust-store assumption.",
+      "submissions": [],
+      "status": "assumed"
+    }
+  ],
+  "proof_dir": "proofs/rustls-webpki"
+}

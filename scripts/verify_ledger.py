@@ -83,18 +83,42 @@ def find_lake() -> str | None:
     return None
 
 
-def git_first_added_iso(rel_path: str) -> str | None:
+def build_git_first_added_map() -> dict[str, str]:
+    """Single git log pass mapping repo-relative file path -> first-added ISO timestamp."""
     r = subprocess.run(
-        ["git", "log", "--diff-filter=A", "--follow", "--format=%cI", "-1", "--", rel_path],
+        ["git", "log", "--diff-filter=A", "--name-only", "--format=COMMIT:%cI"],
         cwd=ROOT,
         capture_output=True,
         text=True,
     )
-    if r.returncode == 0:
-        val = r.stdout.strip()
-        if val:
-            return val
-    return None
+    if r.returncode != 0:
+        return {}
+    mapping: dict[str, str] = {}
+    cur_ts = ""
+    for raw in r.stdout.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("COMMIT:"):
+            cur_ts = line[7:]
+        elif cur_ts:
+            rel = line.replace("\\", "/")
+            # git log walks newest->oldest; overwriting keeps the earliest add timestamp
+            mapping[rel] = cur_ts
+    return mapping
+
+
+def git_changed_files() -> set[str] | None:
+    """Return set of changed paths vs origin/main, or None if git diff fails."""
+    r = subprocess.run(
+        ["git", "diff", "--name-only", "origin/main...HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0:
+        return None
+    return {line.strip().replace("\\", "/") for line in r.stdout.splitlines() if line.strip()}
 
 
 def git_added_submission_files() -> set[str]:
@@ -133,6 +157,7 @@ def load_and_validate(pr_author: str | None = None) -> tuple[dict, list[str]]:
     targets: list[dict] = []
     target_map: dict[str, dict] = {}
     added_files = git_added_submission_files() if pr_author else set()
+    first_added_map = build_git_first_added_map()
 
     for tf in sorted(TARGETS_DIR.glob("*.json")):
         rel_tf = str(tf.relative_to(ROOT)).replace("\\", "/")
@@ -300,7 +325,7 @@ def load_and_validate(pr_author: str | None = None) -> tuple[dict, list[str]]:
                 continue
 
             sub["_file"] = rel_sf
-            sub["_order_ts"] = git_first_added_iso(rel_sf) or sub["submitted_at"]
+            sub["_order_ts"] = first_added_map.get(rel_sf) or sub["submitted_at"]
             sub["ci_verified"] = bool(is_lean_artifact(art) or (ext_repo and "lean" in str(sub.get("verifier", "")).lower()))
             row["submissions"].append(sub)
 
@@ -437,19 +462,13 @@ def check_proofs_layout() -> tuple[list[Path], list[str]]:
     return lean_dirs, errors
 
 
-def changed_lean_dirs(all_dirs: list[Path]) -> list[Path]:
-    r = subprocess.run(
-        ["git", "diff", "--name-only", "origin/main...HEAD"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode != 0:
+def changed_lean_dirs(all_dirs: list[Path], changed_files: set[str] | None) -> list[Path]:
+    if changed_files is None:
         print("[verify] --changed-only: git diff origin/main...HEAD failed; falling back to all Lean proof dirs.")
         return all_dirs
     dirs: set[Path] = set()
-    for line in r.stdout.splitlines():
-        parts = Path(line.strip()).parts
+    for line in changed_files:
+        parts = Path(line).parts
         if len(parts) >= 2 and parts[0] == "proofs":
             pdir = PROOFS_DIR / parts[1]
             if (pdir / "lakefile.toml").exists():
@@ -554,12 +573,14 @@ def verify_lean_dir(proof_dir: Path, label: str | None = None) -> list[str]:
     return errors
 
 
-def verify_external_proof_repos(compiled: dict) -> list[str]:
+def verify_external_proof_repos(compiled: dict, changed_files: set[str] | None = None) -> list[str]:
     errors: list[str] = []
     seen: set[tuple[str, str]] = set()
     for t in compiled["targets"]:
         for r in t["rows"]:
             for s in r.get("submissions", []):
+                if changed_files is not None and s.get("_file") not in changed_files:
+                    continue
                 ext_repo = s.get("proof_repo")
                 commit = s.get("commit")
                 if not ext_repo or not commit:
@@ -596,9 +617,82 @@ def verify_external_proof_repos(compiled: dict) -> list[str]:
 
 def sync_docs(compiled: dict) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    (DOCS_DIR / "data.js").write_text(
-        "// Auto-generated from ledger/ by scripts/verify_ledger.py\n"
-        "window.LEFT_TO_BREAK_DATA = " + json.dumps(compiled, indent=2) + ";\n",
+    targets_out_dir = DOCS_DIR / "targets"
+    targets_out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Remove legacy monolithic data.js if present
+    legacy_data_js = DOCS_DIR / "data.js"
+    if legacy_data_js.exists():
+        legacy_data_js.unlink()
+
+    stats = {"theorems": 0, "submissions": 0, "open": 0, "disproved": 0, "proved": 0, "challenged": 0}
+    target_summaries: list[dict] = []
+    written_ids: set[str] = set()
+
+    for t in compiled["targets"]:
+        tid = t["id"]
+        written_ids.add(tid)
+        (targets_out_dir / f"{tid}.json").write_text(
+            json.dumps(t, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        if t.get("status") == "invalid":
+            continue
+
+        counts = {"open": 0, "proved": 0, "disproved": 0, "challenged": 0, "assumed": 0}
+        row_ids: list[str] = []
+        claim_bits: list[str] = []
+        for r in t["rows"]:
+            st = r["status"]
+            if st in counts:
+                counts[st] += 1
+            row_ids.append(r["id"])
+            claim_bits.append(r["claim"])
+            if st == "proved":
+                stats["proved"] += 1
+            elif st == "disproved":
+                stats["disproved"] += 1
+            elif st == "challenged":
+                stats["challenged"] += 1
+            elif st == "open" and t.get("status", "active") != "flagged":
+                stats["open"] += 1
+            for s in r.get("submissions", []):
+                stats["submissions"] += 1
+                if s["kind"] == "proof" and s.get("ci_verified", True):
+                    stats["theorems"] += int(s.get("theorems") or 1)
+
+        actionable = counts["open"] + counts["proved"] + counts["disproved"] + counts["challenged"]
+        closed = counts["proved"] + counts["disproved"]
+        pct = round((closed / actionable) * 100) if actionable else 0
+        target_summaries.append({
+            "id": tid,
+            "name": t["name"],
+            "category": t["category"],
+            "upstream_repo": t["upstream_repo"],
+            "pinned_commit": t.get("pinned_commit", "open"),
+            "spec": t.get("spec", ""),
+            "summary": t.get("summary", ""),
+            "proposed_by": t.get("proposed_by", "unknown"),
+            "status": t.get("status", "active"),
+            "counts": counts,
+            "pct_closed": pct,
+            "search_text": " ".join([tid, t["name"], t["category"], t.get("spec", ""), *row_ids, *claim_bits]).lower(),
+        })
+
+    for old in targets_out_dir.glob("*.json"):
+        if old.stem not in written_ids:
+            old.unlink()
+
+    index_payload = {
+        "schema_version": 3,
+        "repo": compiled["repo"],
+        "site_url": compiled["site_url"],
+        "stats": stats,
+        "targets": target_summaries,
+        "leaderboards": compiled["leaderboards"],
+    }
+    (DOCS_DIR / "index.json").write_text(
+        json.dumps(index_payload, indent=2) + "\n",
         encoding="utf-8",
     )
     (DOCS_DIR / "open.json").write_text(
@@ -643,7 +737,7 @@ Contributing Guide: https://github.com/{REPO}/blob/main/CONTRIBUTING.md
    - `theorems`: integer `1..{MAX_THEOREMS_PER_SUB}` (count of proved theorems/checks).
    - To audit an existing proof for model drift, submit `kind: "challenge"` with a concrete witness artifact under `proofs/<target-id>/`.
    - To resolve a `CHALLENGED` row, submit a new `kind: "proof"` with `"resolves": "ledger/submissions/<target-id>/<row-id>/<challenge-file>.json"`.
-6. Verify locally and open a GitHub PR (do **NOT** commit regenerated `docs/data.js`, `docs/open.json`, or `docs/llms.txt` — CI auto-generates and deploys them on merge to `main`):
+6. Verify locally and open a GitHub PR (do **NOT** commit regenerated `docs/index.json`, `docs/targets/*.json`, `docs/open.json`, or `docs/llms.txt` — CI auto-generates and deploys them on merge to `main`):
    - With Lean 4.33.1 (`elan`): `python3 scripts/verify_ledger.py --changed-only`
    - Metadata-only / non-Lean check (no `elan` installed): `python3 scripts/verify_ledger.py --skip-lean`
 """
@@ -663,7 +757,8 @@ def main() -> int:
     errors.extend(layout_errs)
 
     if not args.skip_lean:
-        target_dirs = changed_lean_dirs(all_dirs) if args.changed_only else all_dirs
+        changed_files = git_changed_files() if args.changed_only else None
+        target_dirs = changed_lean_dirs(all_dirs, changed_files) if args.changed_only else all_dirs
         if args.changed_only and not target_dirs:
             print("[verify] --changed-only: no Lean proof directories modified in this PR.")
         for pdir in target_dirs:
@@ -673,7 +768,7 @@ def main() -> int:
                 errors.extend(errs)
             else:
                 print(f"[ok]     {pdir.relative_to(ROOT)} passed (0 warnings, 0 sorry, standard axioms only)")
-        errors.extend(verify_external_proof_repos(compiled))
+        errors.extend(verify_external_proof_repos(compiled, changed_files=changed_files))
 
     if errors:
         print("\nVERIFICATION FAILED:", file=sys.stderr)
@@ -683,7 +778,7 @@ def main() -> int:
 
     if args.sync:
         sync_docs(compiled)
-        print("[sync]   wrote docs/data.js, docs/open.json, docs/llms.txt")
+        print("[sync]   wrote docs/index.json, docs/targets/*.json, docs/open.json, docs/llms.txt")
 
     print("\nALL CHECKS PASSED.")
     return 0

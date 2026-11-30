@@ -36,6 +36,6 @@ Contributing Guide: https://github.com/SamuelReeder/lefttobreak/blob/main/CONTRI
    - `theorems`: integer `1..100` (count of proved theorems/checks).
    - To audit an existing proof for model drift, submit `kind: "challenge"` with a concrete witness artifact under `proofs/<target-id>/`.
    - To resolve a `CHALLENGED` row, submit a new `kind: "proof"` with `"resolves": "ledger/submissions/<target-id>/<row-id>/<challenge-file>.json"`.
-6. Verify locally and open a GitHub PR (do **NOT** commit regenerated `docs/data.js`, `docs/open.json`, or `docs/llms.txt` — CI auto-generates and deploys them on merge to `main`):
+6. Verify locally and open a GitHub PR (do **NOT** commit regenerated `docs/index.json`, `docs/targets/*.json`, `docs/open.json`, or `docs/llms.txt` — CI auto-generates and deploys them on merge to `main`):
    - With Lean 4.33.1 (`elan`): `python3 scripts/verify_ledger.py --changed-only`
    - Metadata-only / non-Lean check (no `elan` installed): `python3 scripts/verify_ledger.py --skip-lean`

@@ -1,0 +1,81 @@
+{
+  "id": "self-zkpassport",
+  "name": "Self Protocol ZK-Passport",
+  "category": "ZK Circuits",
+  "upstream_repo": "https://github.com/selfxyz/self",
+  "pinned_commit": "8caba40bb6638f1a57d92d877695292be246a231",
+  "spec": "ICAO 9303 ePassport + BN254 R1CS Soundness",
+  "summary": "Circom ZK-proof-of-personhood circuits verifying ePassport dates, ages, and selective disclosures.",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "self-gadgets-z3",
+      "claim": "Date comparison, age range, and sub-gadget constraint soundness (40 BN254 checks)",
+      "kind": "claim",
+      "verifier": "Z3 + raw R1CS replay",
+      "notes": "40 BN254 F_p checks in 32.7s using proved raw-R1CS summary lemmas (L0-L0d).",
+      "submissions": [
+        {
+          "target_id": "self-zkpassport",
+          "row_id": "self-gadgets-z3",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Z3 + raw R1CS replay",
+          "theorems": 40,
+          "artifact": "proofs/self-zkpassport/README.md",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "40 BN254 F_p checks in 32.7s using proved raw-R1CS summary lemmas (L0-L0d).",
+          "_file": "ledger/submissions/self-zkpassport/self-gadgets-z3/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": false
+        }
+      ],
+      "status": "proved"
+    },
+    {
+      "id": "self-isolderthan-2033",
+      "claim": "IsOlderThan rejects ICAO 9303 unknown birth-year filler '<<' for all valid current years",
+      "kind": "claim",
+      "verifier": "Z3 + 105/105 raw R1CS witness",
+      "notes": "Safe through 2032 (curYY <= 32); disproved for curYY >= 33 (e.g., 2051 with majority=18 returns out=1).",
+      "submissions": [
+        {
+          "target_id": "self-zkpassport",
+          "row_id": "self-isolderthan-2033",
+          "kind": "disproof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Z3 + 105/105 raw R1CS witness",
+          "theorems": 1,
+          "artifact": "proofs/self-zkpassport/README.md",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Safe through 2032 (curYY <= 32); disproved for curYY >= 33 (e.g., 2051 with majority=18 returns out=1).",
+          "_file": "ledger/submissions/self-zkpassport/self-isolderthan-2033/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": false
+        }
+      ],
+      "status": "disproved"
+    },
+    {
+      "id": "self-rsa-ecdsa-limbs",
+      "claim": "Full passport RSA / ECDSA big-int limb range checks prevent modular aliasing across all witness inputs",
+      "kind": "claim",
+      "verifier": "Z3 / Picus",
+      "difficulty": "hard",
+      "notes": "High-value open circuit soundness obligation.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "self-crypto-hardness",
+      "claim": "Break BN254 Groth16 soundness, SHA-256, or compromise a national ICAO CSCA key",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic & PKI assumption.",
+      "submissions": [],
+      "status": "assumed"
+    }
+  ]
+}

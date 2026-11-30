@@ -1,0 +1,160 @@
+{
+  "id": "rustcrypto-ml-kem",
+  "name": "RustCrypto ml-kem",
+  "category": "Post-Quantum Crypto",
+  "upstream_repo": "https://github.com/RustCrypto/KEMs",
+  "pinned_commit": "b26db85a9b44e532a0167333ce34743b6886e22c",
+  "spec": "NIST FIPS 203 (ML-KEM-512/768/1024)",
+  "summary": "Pure-Rust FIPS 203 key encapsulation mechanism (ml-kem + module-lattice + montgomery.rs).",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "mlkem-compress",
+      "claim": "Compress / Decompress (all d <= 11) match exact FIPS 203 rational rounding without u64/u32 overflow",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "Proved exact rational rounding + no overflow for all canonical inputs.",
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-compress",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Lean 4.33.1",
+          "theorems": 6,
+          "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Proved exact rational rounding + no overflow for all canonical inputs.",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-compress/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
+    },
+    {
+      "id": "mlkem-encoding",
+      "claim": "ByteEncode_12 / ByteDecode_12 form a bijection and encapsulation-key re-encode accepts iff every 12-bit field < 3329",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329.",
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-encoding",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Lean 4.33.1",
+          "theorems": 8,
+          "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Bijection + proves pke.rs:253 re-encode check accepts iff every 12-bit field < 3329.",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-encoding/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
+    },
+    {
+      "id": "mlkem-modular-ntt-bounds",
+      "claim": "Montgomery / i16 Barrett reduction, butterfly arithmetic, and K <= 4 accumulation stay within bounds without overflow",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub.",
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-modular-ntt-bounds",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Lean 4.33.1",
+          "theorems": 13,
+          "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Includes proving i16 wrapping_mul overflow is restored exactly by wrapping_sub.",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-modular-ntt-bounds/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
+    },
+    {
+      "id": "mlkem-barrett-boundary",
+      "claim": "Unconstrained module-lattice::barrett_reduce returns canonical output for all u32",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "notes": "Formal counterexample at x = 23,419,515 (returns 3329). Unreachable in ml-kem (inputs <= 11,075,584).",
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-barrett-boundary",
+          "kind": "disproof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Lean 4.33.1",
+          "theorems": 1,
+          "artifact": "proofs/rustcrypto-ml-kem/Proofs.lean",
+          "submitted_at": "2026-11-30T14:45:00Z",
+          "notes": "Formal counterexample at x = 23,419,515 (returns 3329). Unreachable in ml-kem (inputs <= 11,075,584).",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-barrett-boundary/001-samuelreeder.json",
+          "_order_ts": "2026-11-30T14:58:16-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "disproved"
+    },
+    {
+      "id": "mlkem-ntt-functional",
+      "claim": "Full NTT / InvNTT loop + zeta table equals polynomial multiplication in Z_q[X]/(X^256 + 1)",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "difficulty": "hard",
+      "notes": "Per-lane butterfly bounds are proved; full loop & zeta-table functional equivalence is open.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "mlkem-constant-time",
+      "claim": "No secret-dependent branches or memory accesses in compiled release assembly",
+      "kind": "claim",
+      "verifier": "checkct / asm",
+      "difficulty": "medium",
+      "notes": "Functional Lean proofs do not model timing side channels.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "mlkem-translation-fidelity",
+      "claim": "Mechanical Rust-to-Lean extraction (eliminating manual translation from TCB)",
+      "kind": "claim",
+      "verifier": "Aeneas / hax",
+      "difficulty": "hard",
+      "notes": "Currently hand-translated + cross-checked by 26,520+ live Rust differential tests vs. libcrux.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "mlkem-crypto-hardness",
+      "claim": "Break Module-LWE (ML-KEM-512/768/1024) or SHA3 / SHAKE256",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic hardness assumption.",
+      "submissions": [],
+      "status": "assumed"
+    },
+    {
+      "id": "mlkem-platform",
+      "claim": "Compromise rustc / LLVM codegen or CPU hardware integrity",
+      "kind": "assumed",
+      "notes": "Irreducible platform TCB.",
+      "submissions": [],
+      "status": "assumed"
+    }
+  ],
+  "proof_dir": "proofs/rustcrypto-ml-kem"
+}

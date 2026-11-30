@@ -1,0 +1,177 @@
+{
+  "schema_version": 3,
+  "repo": "SamuelReeder/lefttobreak",
+  "site_url": "https://samuelreeder.github.io/lefttobreak",
+  "stats": {
+    "theorems": 89,
+    "submissions": 12,
+    "open": 11,
+    "disproved": 3,
+    "proved": 9,
+    "challenged": 0
+  },
+  "targets": [
+    {
+      "id": "rust-miniscript",
+      "name": "rust-miniscript",
+      "category": "Bitcoin Consensus",
+      "upstream_repo": "https://github.com/rust-bitcoin/rust-miniscript",
+      "pinned_commit": "open",
+      "spec": "BIP-379 / Miniscript Type System",
+      "summary": "Policy compiler and type system guaranteeing Bitcoin script soundness, non-malleability, and witness bounds.",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 2,
+        "proved": 0,
+        "disproved": 0,
+        "challenged": 0,
+        "assumed": 1
+      },
+      "pct_closed": 0,
+      "search_text": "rust-miniscript rust-miniscript bitcoin consensus bip-379 / miniscript type system miniscript-type-soundness miniscript-timelock-mixing miniscript-crypto-hardness b/v/k/w type rules guarantee every well-typed miniscript compiles to a sound, non-malleable bitcoin script timelock-mixing detector rejects all policies combining incompatible height-based and time-based locks break secp256k1 ecdsa/schnorr, sha-256, or bitcoin core script interpreter consensus"
+    },
+    {
+      "id": "rustcrypto-ml-dsa",
+      "name": "RustCrypto ml-dsa",
+      "category": "Post-Quantum Crypto",
+      "upstream_repo": "https://github.com/RustCrypto/signatures",
+      "pinned_commit": "c361a24d2360fc07ba6b5107fbf5aa94c5251442",
+      "spec": "NIST FIPS 204 (ML-DSA-44/65/87)",
+      "summary": "Pure-Rust FIPS 204 digital signatures (Power2Round, Decompose, MakeHint/UseHint, canonical HintBitPack/Unpack).",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 2,
+        "proved": 4,
+        "disproved": 0,
+        "challenged": 0,
+        "assumed": 2
+      },
+      "pct_closed": 67,
+      "search_text": "rustcrypto-ml-dsa rustcrypto ml-dsa post-quantum crypto nist fips 204 (ml-dsa-44/65/87) mldsa-power2round mldsa-decompose mldsa-hints-reconstruct mldsa-hint-canonical mldsa-signing-loop mldsa-constant-time mldsa-crypto-hardness mldsa-platform power2round (alg 35) is panic-free, within spec bounds, and satisfies (r1 * 2^13 + r0) mod q = r for all r < q decompose / highbits / lowbits (algs 36-38), barrett / ct_div, and the r - r0 = q - 1 wrap case match fips 204 makehint / usehint (algs 39-40) match fips 204 and satisfy usehint(makehint(z, r), r) = highbits(r + z) for ||z||_inf <= gamma2 hintbitpack / hintbitunpack (algs 20-21) form a canonical bijection and strictly reject all malformed/malleable encodings signing rejection loop norm bounds (||z||_inf < gamma1 - beta, ||r0||_inf < gamma2 - beta) and ntt correctness no secret-dependent timing or memory access during signing in release assembly break module-lwe / module-sis or shake256 compromise rustc / llvm codegen or cpu hardware integrity"
+    },
+    {
+      "id": "rustcrypto-ml-kem",
+      "name": "RustCrypto ml-kem",
+      "category": "Post-Quantum Crypto",
+      "upstream_repo": "https://github.com/RustCrypto/KEMs",
+      "pinned_commit": "b26db85a9b44e532a0167333ce34743b6886e22c",
+      "spec": "NIST FIPS 203 (ML-KEM-512/768/1024)",
+      "summary": "Pure-Rust FIPS 203 key encapsulation mechanism (ml-kem + module-lattice + montgomery.rs).",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 3,
+        "proved": 3,
+        "disproved": 1,
+        "challenged": 0,
+        "assumed": 2
+      },
+      "pct_closed": 57,
+      "search_text": "rustcrypto-ml-kem rustcrypto ml-kem post-quantum crypto nist fips 203 (ml-kem-512/768/1024) mlkem-compress mlkem-encoding mlkem-modular-ntt-bounds mlkem-barrett-boundary mlkem-ntt-functional mlkem-constant-time mlkem-translation-fidelity mlkem-crypto-hardness mlkem-platform compress / decompress (all d <= 11) match exact fips 203 rational rounding without u64/u32 overflow byteencode_12 / bytedecode_12 form a bijection and encapsulation-key re-encode accepts iff every 12-bit field < 3329 montgomery / i16 barrett reduction, butterfly arithmetic, and k <= 4 accumulation stay within bounds without overflow unconstrained module-lattice::barrett_reduce returns canonical output for all u32 full ntt / invntt loop + zeta table equals polynomial multiplication in z_q[x]/(x^256 + 1) no secret-dependent branches or memory accesses in compiled release assembly mechanical rust-to-lean extraction (eliminating manual translation from tcb) break module-lwe (ml-kem-512/768/1024) or sha3 / shake256 compromise rustc / llvm codegen or cpu hardware integrity"
+    },
+    {
+      "id": "rustls-webpki",
+      "name": "rustls-webpki",
+      "category": "Web PKI / TLS",
+      "upstream_repo": "https://github.com/rustls/webpki",
+      "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
+      "spec": "RFC 5280 (X.509 Name Constraints & DER)",
+      "summary": "Pure-Rust X.509 certificate verification library used across the Rust TLS ecosystem.",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 1,
+        "proved": 1,
+        "disproved": 1,
+        "challenged": 0,
+        "assumed": 1
+      },
+      "pct_closed": 67,
+      "search_text": "rustls-webpki rustls-webpki web pki / tls rfc 5280 (x.509 name constraints & der) webpki-name-constraints webpki-rollover webpki-path-building webpki-crypto-hardness name constraints enforce excluded-subtree dominance, permitted-subtree matching, ipv4/ipv6 cidr masks, dns label boundaries, and canonical der lengths non-final self-issued rollover intermediates are exempt from name constraints per rfc 5280 \u00a74.2.1.10 certificate chain path-building termination, depth-limit enforcement, and key-usage/eku checks forge rsa / ecdsa / ed25519 signatures or compromise a trusted root ca"
+    },
+    {
+      "id": "self-zkpassport",
+      "name": "Self Protocol ZK-Passport",
+      "category": "ZK Circuits",
+      "upstream_repo": "https://github.com/selfxyz/self",
+      "pinned_commit": "8caba40bb6638f1a57d92d877695292be246a231",
+      "spec": "ICAO 9303 ePassport + BN254 R1CS Soundness",
+      "summary": "Circom ZK-proof-of-personhood circuits verifying ePassport dates, ages, and selective disclosures.",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 1,
+        "proved": 1,
+        "disproved": 1,
+        "challenged": 0,
+        "assumed": 1
+      },
+      "pct_closed": 67,
+      "search_text": "self-zkpassport self protocol zk-passport zk circuits icao 9303 epassport + bn254 r1cs soundness self-gadgets-z3 self-isolderthan-2033 self-rsa-ecdsa-limbs self-crypto-hardness date comparison, age range, and sub-gadget constraint soundness (40 bn254 checks) isolderthan rejects icao 9303 unknown birth-year filler '<<' for all valid current years full passport rsa / ecdsa big-int limb range checks prevent modular aliasing across all witness inputs break bn254 groth16 soundness, sha-256, or compromise a national icao csca key"
+    },
+    {
+      "id": "zkemail-dkim-circuits",
+      "name": "zk-email-verify",
+      "category": "ZK Circuits",
+      "upstream_repo": "https://github.com/zkemail/zk-email-verify",
+      "pinned_commit": "open",
+      "spec": "RFC 6376 (DKIM) + BN254 R1CS Soundness",
+      "summary": "Circom circuits proving DKIM-signed email headers, Base64 decoding, and regex extractions.",
+      "proposed_by": "SamuelReeder",
+      "status": "active",
+      "counts": {
+        "open": 2,
+        "proved": 0,
+        "disproved": 0,
+        "challenged": 0,
+        "assumed": 1
+      },
+      "pct_closed": 0,
+      "search_text": "zkemail-dkim-circuits zk-email-verify zk circuits rfc 6376 (dkim) + bn254 r1cs soundness zkemail-base64-unique zkemail-sha256-padding zkemail-crypto-hardness base64 decoding & padding constraints admit a unique canonical witness per decoded byte string dynamic sha-256 padding and selectsubarray bounds prevent header-boundary smuggling break bn254 groth16 soundness, rsa-2048 dkim keys, or dnssec/mail-provider dkim signing"
+    }
+  ],
+  "leaderboards": {
+    "contributors": [
+      {
+        "name": "SamuelReeder",
+        "points": 294,
+        "proofs": 129,
+        "disproofs": 3,
+        "audits": 0,
+        "penalties": 0
+      }
+    ],
+    "models": [
+      {
+        "name": "Opus 5.5",
+        "points": 182,
+        "proofs": 67,
+        "disproofs": 3,
+        "audits": 0
+      },
+      {
+        "name": "Gemini 4 Neon + Opus 5.5",
+        "points": 53,
+        "proofs": 23,
+        "disproofs": 0,
+        "audits": 0
+      },
+      {
+        "name": "Astra 6.2",
+        "points": 40,
+        "proofs": 30,
+        "disproofs": 0,
+        "audits": 0
+      },
+      {
+        "name": "Gemini 4 Neon",
+        "points": 19,
+        "proofs": 9,
+        "disproofs": 0,
+        "audits": 0
+      }
+    ]
+  }
+}

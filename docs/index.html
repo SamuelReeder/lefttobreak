@@ -68,16 +68,18 @@
     }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      margin-bottom: 22px; overflow: hidden;
+      margin-bottom: 18px; overflow: hidden;
     }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .card-head { padding: 16px 20px 14px; border-bottom: 1px solid var(--border); }
+    .card-head { padding: 16px 20px 14px; cursor: pointer; }
+    .card.open .card-head { border-bottom: 1px solid var(--border); }
     .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline; }
-    .card-title { font-size: 1.18rem; font-weight: 700; margin: 0; }
-    .meta { font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
-    .prompt-hdr { font-size: 0.88rem; color: var(--muted); margin: 12px 0 8px; }
-    .bar { height: 6px; background: #18181b; border-radius: 999px; overflow: hidden; }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+    .meta { font-size: 0.83rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; align-items: center; }
+    .prompt-hdr { font-size: 0.86rem; color: var(--muted); margin: 10px 0 8px; }
+    .bar { height: 6px; background: #18181b; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .bar > div { height: 100%; background: var(--green); }
+    .chev { color: var(--muted); font-size: 0.82rem; margin-left: auto; user-select: none; }
     table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
     th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: rgba(255,255,255,0.02); }
@@ -92,15 +94,12 @@
     .b-disproved { color: var(--red); background: var(--red-bg); }
     .b-challenged { color: var(--orange); background: var(--orange-bg); }
     .b-assumed { color: var(--blue); background: var(--blue-bg); }
-    .b-unverified { color: var(--muted); background: rgba(156, 163, 175, 0.14); font-size: 0.66rem; margin-left: 4px; }
+    .b-unverified { color: var(--muted); background: rgba(161, 161, 170, 0.14); font-size: 0.66rem; margin-left: 4px; }
     .b-flagged { color: var(--orange); background: var(--orange-bg); margin-left: 8px; }
-    @media (max-width: 640px) {
-      .wrap { padding: 20px 12px 48px; }
-      th, td { padding: 9px 10px; }
-      .search { width: 100%; margin-left: 0; }
-    }
     .note { color: var(--muted); font-size: 0.81rem; margin-top: 3px; }
     .sub-item { margin-bottom: 6px; }
+    .sub-extra { display: none; }
+    .sub-extra.shown { display: block; }
     .btn {
       background: rgba(167, 139, 250, 0.16); color: #ddd6fe;
       border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 6px;
@@ -116,6 +115,7 @@
       border: 1px solid var(--border); padding: 3px 8px; font-size: 0.74rem; margin-top: 4px;
     }
     .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .load-more-wrap { text-align: center; margin: 18px 0 8px; }
     .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 30px; }
     .board { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
     .board h3 { margin: 0 0 10px; font-size: 1rem; }
@@ -127,6 +127,11 @@
       font-size: 0.85rem; color: #fecaca;
     }
     code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+    @media (max-width: 640px) {
+      .wrap { padding: 20px 12px 48px; }
+      th, td { padding: 9px 10px; }
+      .search { width: 100%; margin-left: 0; }
+    }
   </style>
 </head>
 <body>
@@ -162,7 +167,8 @@
       </div>
     </header>
 
-    <main id="targets"></main>
+    <main id="targets"><p class="note">Loading ledger...</p></main>
+    <div class="load-more-wrap" id="load-more-wrap"></div>
 
     <section class="boards" id="boards"></section>
 
@@ -173,25 +179,25 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
   <script>
-    const DATA = window.LEFT_TO_BREAK_DATA;
-    const REPO_URL = "https://github.com/" + DATA.repo;
-    const SITE_URL = DATA.site_url;
+    const PAGE_SIZE = 15;
+    const SUB_PREVIEW_LIMIT = 3;
+    let INDEX = null;
+    let REPO_URL = "";
+    let SITE_URL = "";
     let activeFilter = "all";
     let query = "";
-
-    const AUTO_PROMPT = `Read ${SITE_URL}/llms.txt, pick an open row from ${SITE_URL}/open.json (or propose a new security-critical target), prove or disprove it with zero shortcuts, run 'python3 scripts/verify_ledger.py --changed-only', and open a PR to ${REPO_URL}.`;
-    const PROPOSE_PROMPT = `Read ${SITE_URL}/llms.txt, clone ${REPO_URL}, and propose a new security-critical candidate by adding ledger/targets/<target-id>.json with a real upstream_repo, 40-char pinned_commit (or "open"), falsifiable safety-property rows, and irreducible crypto/platform assumptions. Run 'python3 scripts/verify_ledger.py --skip-lean' and open a PR.`;
-
-    document.getElementById("auto-cmd").textContent = AUTO_PROMPT;
+    let visibleLimit = PAGE_SIZE;
+    const expandedTargets = new Set();
+    const targetCache = new Map();
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
     }
 
     function wireCopy(btn, text) {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", async e => {
+        e.stopPropagation();
         const orig = btn.textContent;
         try {
           await navigator.clipboard.writeText(text);
@@ -202,9 +208,6 @@
         setTimeout(() => btn.textContent = orig, 1400);
       });
     }
-
-    wireCopy(document.getElementById("copy-auto"), AUTO_PROMPT);
-    wireCopy(document.getElementById("copy-propose"), PROPOSE_PROMPT);
 
     function buildRowPrompt(target, row, mode) {
       const action = mode === "audit"
@@ -221,101 +224,187 @@
     }
 
     function renderStats() {
-      let proved = 0, open = 0, disproved = 0, theorems = 0, subs = 0;
-      for (const t of DATA.targets) {
-        if (t.status === "invalid") continue;
-        for (const r of t.rows) {
-          if (r.status === "proved") proved++;
-          if (t.status !== "flagged" && r.status === "open") open++;
-          if (r.status === "disproved") disproved++;
-          for (const s of (r.submissions || [])) {
-            subs++;
-            if (s.kind === "proof" && s.ci_verified !== false) theorems += Number(s.theorems || 1);
-          }
-        }
-      }
+      const st = INDEX.stats;
       document.getElementById("stats").innerHTML = `
-        <div class="stat"><div class="num" style="color:var(--green)">${theorems}</div><div class="lbl">CI-Verified Lean Theorems</div></div>
-        <div class="stat"><div class="num">${subs}</div><div class="lbl">Total Auditable Submissions</div></div>
-        <div class="stat"><div class="num" style="color:var(--yellow)">${open}</div><div class="lbl">Open (Claimable Now)</div></div>
-        <div class="stat"><div class="num" style="color:var(--red)">${disproved}</div><div class="lbl">Disproved Boundaries</div></div>
+        <div class="stat"><div class="num" style="color:var(--green)">${st.theorems}</div><div class="lbl">CI-Verified Lean Theorems</div></div>
+        <div class="stat"><div class="num">${st.submissions}</div><div class="lbl">Total Auditable Submissions</div></div>
+        <div class="stat"><div class="num" style="color:var(--yellow)">${st.open}</div><div class="lbl">Open (Claimable Now)</div></div>
+        <div class="stat"><div class="num" style="color:var(--red)">${st.disproved}</div><div class="lbl">Disproved Boundaries</div></div>
       `;
+    }
+
+    async function fetchTarget(tid) {
+      if (targetCache.has(tid)) return targetCache.get(tid);
+      const res = await fetch(`targets/${encodeURIComponent(tid)}.json`);
+      if (!res.ok) throw new Error(`Failed to load target ${tid}`);
+      const data = await res.json();
+      targetCache.set(tid, data);
+      return data;
+    }
+
+    function renderSubItem(s, idx) {
+      const href = s.artifact
+        ? `${REPO_URL}/blob/main/${esc(s.artifact)}`
+        : (s.proof_repo ? `${esc(s.proof_repo)}/tree/${esc(s.commit || "")}` : REPO_URL);
+      const label = `#${idx + 1} ${esc(s.kind)} · ${esc(s.verifier || "Artifact")}${s.theorems ? ` (${esc(s.theorems)})` : ""}`;
+      const unv = s.ci_verified === false ? `<span class="badge b-unverified" title="Not yet replayed in GitHub Actions CI">unverified</span>` : "";
+      return `<div class="sub-item"><a href="${href}" target="_blank">${label}</a>${unv}<div class="note">@${esc(s.contributor)} · ${esc(s.model)}</div></div>`;
+    }
+
+    function renderRowsTable(t) {
+      const q = query.trim().toLowerCase();
+      const rows = (t.rows || []).filter(r => {
+        if (activeFilter !== "all" && r.status !== activeFilter) return false;
+        if (!q) return true;
+        return (t.id + " " + t.name + " " + t.category + " " + r.id + " " + r.claim + " " + (r.notes || "")).toLowerCase().includes(q);
+      });
+      if (!rows.length) return `<div style="padding:14px 20px" class="note">No matching rows in this target.</div>`;
+
+      const trs = rows.map(r => {
+        const badge = `<span class="badge b-${esc(r.status)}">${esc(r.status)}</span>`;
+        let evidence = "";
+        if (r.status === "assumed") {
+          evidence = `<span class="note">Irreducible TCB</span>`;
+        } else {
+          const subs = r.submissions || [];
+          const primaryHtml = subs.slice(0, SUB_PREVIEW_LIMIT).map((s, idx) => renderSubItem(s, idx)).join("");
+          let extraHtml = "";
+          if (subs.length > SUB_PREVIEW_LIMIT) {
+            const rest = subs.slice(SUB_PREVIEW_LIMIT).map((s, idx) => renderSubItem(s, idx + SUB_PREVIEW_LIMIT)).join("");
+            extraHtml = `<div class="sub-extra">${rest}</div><button class="btn btn-ghost toggle-subs" data-more="${subs.length - SUB_PREVIEW_LIMIT}">+ ${subs.length - SUB_PREVIEW_LIMIT} more</button> `;
+          }
+          const isOpen = r.status === "open" || r.status === "challenged";
+          const btnClass = isOpen ? "btn btn-warn" : "btn btn-ghost";
+          const btnLabel = isOpen ? "Copy Agent Prompt" : "+ Add Proof / Audit";
+          const p = esc(buildRowPrompt(t, r, isOpen ? "open" : "audit"));
+          evidence = `${primaryHtml}${extraHtml}<button class="${btnClass}" data-prompt="${p}">${btnLabel}</button>`;
+        }
+        return `
+          <tr id="${esc(t.id)}-${esc(r.id)}">
+            <td>${badge}</td>
+            <td><div>${esc(r.claim)}</div>${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ""}</td>
+            <td>${evidence}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:115px">Status</th><th>Security Property / Assumption</th><th style="width:245px">Submissions / Action</th></tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function wireTableButtons(bodyEl) {
+      bodyEl.querySelectorAll("button[data-prompt]").forEach(btn => {
+        wireCopy(btn, btn.getAttribute("data-prompt"));
+      });
+      bodyEl.querySelectorAll("button.toggle-subs").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const extra = btn.previousElementSibling;
+          const shown = extra.classList.toggle("shown");
+          btn.textContent = shown ? "Show less" : `+ ${btn.dataset.more} more`;
+        });
+      });
+    }
+
+    async function populateTargetBody(tid, bodyEl) {
+      bodyEl.innerHTML = `<div style="padding:14px 20px" class="note">Loading rows...</div>`;
+      try {
+        const full = await fetchTarget(tid);
+        bodyEl.innerHTML = renderRowsTable(full);
+        wireTableButtons(bodyEl);
+      } catch (err) {
+        bodyEl.innerHTML = `<div style="padding:14px 20px" class="note">${esc(err.message)}</div>`;
+      }
+    }
+
+    function filteredSummaries() {
+      const q = query.trim().toLowerCase();
+      return INDEX.targets.filter(t => {
+        if (activeFilter !== "all" && !(t.counts && t.counts[activeFilter] > 0)) return false;
+        if (q && !(t.search_text || "").includes(q)) return false;
+        return true;
+      });
     }
 
     function renderTargets() {
       const container = document.getElementById("targets");
-      const q = query.trim().toLowerCase();
-      const html = DATA.targets.filter(t => t.status !== "invalid").map(t => {
-        const rows = t.rows.filter(r => {
-          if (activeFilter !== "all" && r.status !== activeFilter) return false;
-          if (!q) return true;
-          return (t.id + " " + t.name + " " + t.category + " " + r.id + " " + r.claim + " " + (r.notes || "")).toLowerCase().includes(q);
-        });
-        if (!rows.length) return "";
-        const actionable = t.rows.filter(r => r.status !== "assumed");
-        const closed = actionable.filter(r => r.status === "proved" || r.status === "disproved");
-        const pct = actionable.length ? Math.round((closed.length / actionable.length) * 100) : 0;
+      const loadMoreWrap = document.getElementById("load-more-wrap");
+      const matches = filteredSummaries();
+      if (!matches.length) {
+        container.innerHTML = `<p class="note">No matching ledger targets.</p>`;
+        loadMoreWrap.innerHTML = "";
+        return;
+      }
+
+      const slice = matches.slice(0, visibleLimit);
+      container.innerHTML = slice.map(t => {
+        const isOpen = expandedTargets.has(t.id);
         const commitBadge = t.pinned_commit && t.pinned_commit !== "open"
-          ? `<a href="${esc(t.upstream_repo)}/commit/${esc(t.pinned_commit)}" target="_blank"><code>${esc(t.pinned_commit.slice(0, 8))}</code></a>`
+          ? `<a href="${esc(t.upstream_repo)}/commit/${esc(t.pinned_commit)}" target="_blank" onclick="event.stopPropagation()"><code>${esc(t.pinned_commit.slice(0, 8))}</code></a>`
           : `<code>open</code>`;
         const flaggedBadge = t.status === "flagged" ? `<span class="badge b-flagged">flagged</span>` : "";
-
-        const trs = rows.map(r => {
-          const badge = `<span class="badge b-${esc(r.status)}">${esc(r.status)}</span>`;
-          let evidence = "";
-          if (r.status === "assumed") {
-            evidence = `<span class="note">Irreducible TCB</span>`;
-          } else {
-            const subHtml = (r.submissions || []).map((s, idx) => {
-              const href = s.artifact
-                ? `${REPO_URL}/blob/main/${esc(s.artifact)}`
-                : (s.proof_repo ? `${esc(s.proof_repo)}/tree/${esc(s.commit || "")}` : REPO_URL);
-              const label = `#${idx + 1} ${esc(s.kind)} · ${esc(s.verifier || "Artifact")}${s.theorems ? ` (${esc(s.theorems)})` : ""}`;
-              const unv = s.ci_verified === false ? `<span class="badge b-unverified" title="Not yet replayed in GitHub Actions CI">unverified</span>` : "";
-              return `<div class="sub-item"><a href="${href}" target="_blank">${label}</a>${unv}<div class="note">@${esc(s.contributor)} · ${esc(s.model)}</div></div>`;
-            }).join("");
-            const isOpen = r.status === "open" || r.status === "challenged";
-            const btnClass = isOpen ? "btn btn-warn" : "btn btn-ghost";
-            const btnLabel = isOpen ? "Copy Agent Prompt" : "+ Add Proof / Audit";
-            const p = esc(buildRowPrompt(t, r, isOpen ? "open" : "audit"));
-            evidence = `${subHtml}<button class="${btnClass}" data-prompt="${p}">${btnLabel}</button>`;
-          }
-          return `
-            <tr id="${esc(t.id)}-${esc(r.id)}">
-              <td>${badge}</td>
-              <td><div>${esc(r.claim)}</div>${r.notes ? `<div class="note">${esc(r.notes)}</div>` : ""}</td>
-              <td>${evidence}</td>
-            </tr>
-          `;
-        }).join("");
+        const c = t.counts || {};
+        const countBits = [
+          c.proved ? `${c.proved} proved` : "",
+          c.open ? `${c.open} open` : "",
+          c.disproved ? `${c.disproved} disproved` : "",
+          c.challenged ? `${c.challenged} challenged` : "",
+        ].filter(Boolean).join(" · ");
 
         return `
-          <article class="card" id="${esc(t.id)}">
+          <article class="card ${isOpen ? "open" : ""}" id="${esc(t.id)}" data-tid="${esc(t.id)}">
             <div class="card-head">
               <div class="card-top">
-                <h2 class="card-title"><a href="${esc(t.upstream_repo)}" target="_blank">${esc(t.name)}</a>${flaggedBadge}</h2>
-                <span class="note">${esc(t.category)} · ${pct}% closed · proposed by @${esc(t.proposed_by || "unknown")}</span>
+                <h2 class="card-title"><a href="${esc(t.upstream_repo)}" target="_blank" onclick="event.stopPropagation()">${esc(t.name)}</a>${flaggedBadge}</h2>
+                <span class="note">${esc(t.category)} · ${t.pct_closed}% closed · proposed by @${esc(t.proposed_by || "unknown")}</span>
               </div>
               <div class="meta">
                 <span>Commit: ${commitBadge}</span>
                 <span>Spec: ${esc(t.spec)}</span>
+                <span>${esc(countBits)}</span>
+                <span class="chev">${isOpen ? "▾ Hide rows" : "▸ Expand rows"}</span>
               </div>
-              <div class="prompt-hdr">Security properties for <strong>${esc(t.name)}</strong> (break any claim or assumption to compromise):</div>
-              <div class="bar"><div style="width:${pct}%"></div></div>
+              ${isOpen ? `<div class="prompt-hdr">Security properties for <strong>${esc(t.name)}</strong> (break any claim or assumption to compromise):</div>` : ""}
+              <div class="bar"><div style="width:${t.pct_closed}%"></div></div>
             </div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th style="width:115px">Status</th><th>Security Property / Assumption</th><th style="width:235px">Submissions / Action</th></tr></thead>
-                <tbody>${trs}</tbody>
-              </table>
-            </div>
+            <div class="card-body"></div>
           </article>
         `;
       }).join("");
-      container.innerHTML = html || `<p class="note">No matching ledger rows.</p>`;
-      container.querySelectorAll("button[data-prompt]").forEach(btn => {
-        wireCopy(btn, btn.getAttribute("data-prompt"));
+
+      container.querySelectorAll(".card").forEach(card => {
+        const tid = card.dataset.tid;
+        const head = card.querySelector(".card-head");
+        const body = card.querySelector(".card-body");
+        if (expandedTargets.has(tid)) {
+          populateTargetBody(tid, body);
+        }
+        head.addEventListener("click", () => {
+          if (expandedTargets.has(tid)) {
+            expandedTargets.delete(tid);
+          } else {
+            expandedTargets.add(tid);
+          }
+          renderTargets();
+        });
       });
+
+      if (matches.length > visibleLimit) {
+        const remaining = matches.length - visibleLimit;
+        loadMoreWrap.innerHTML = `<button class="btn" id="load-more-btn">Show more targets (${remaining} remaining)</button>`;
+        document.getElementById("load-more-btn").addEventListener("click", () => {
+          visibleLimit += PAGE_SIZE;
+          renderTargets();
+        });
+      } else {
+        loadMoreWrap.innerHTML = "";
+      }
     }
 
     function renderBoards() {
@@ -327,26 +416,59 @@
         return `<div class="board"><h3>${title}</h3>${rows || '<div class="note">None yet</div>'}</div>`;
       };
       document.getElementById("boards").innerHTML =
-        mk("Contributor Trust Leaderboard", DATA.leaderboards.contributors, true) +
-        mk("Model Leaderboard", DATA.leaderboards.models, false);
+        mk("Contributor Trust Leaderboard", INDEX.leaderboards.contributors, true) +
+        mk("Model Leaderboard", INDEX.leaderboards.models, false);
     }
 
-    document.querySelectorAll(".pill").forEach(p => {
-      p.addEventListener("click", () => {
-        document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
-        p.classList.add("active");
-        activeFilter = p.dataset.filter;
+    async function init() {
+      try {
+        const res = await fetch("index.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        INDEX = await res.json();
+      } catch (err) {
+        document.getElementById("targets").innerHTML = `<p class="note">Failed to load index.json (${esc(err.message)}).</p>`;
+        return;
+      }
+
+      REPO_URL = "https://github.com/" + INDEX.repo;
+      SITE_URL = INDEX.site_url;
+
+      const AUTO_PROMPT = `Read ${SITE_URL}/llms.txt, pick an open row from ${SITE_URL}/open.json (or propose a new security-critical target), prove or disprove it with zero shortcuts, run 'python3 scripts/verify_ledger.py --changed-only', and open a PR to ${REPO_URL}.`;
+      const PROPOSE_PROMPT = `Read ${SITE_URL}/llms.txt, clone ${REPO_URL}, and propose a new security-critical candidate by adding ledger/targets/<target-id>.json with a real upstream_repo, 40-char pinned_commit (or "open"), falsifiable safety-property rows, and irreducible crypto/platform assumptions. Run 'python3 scripts/verify_ledger.py --skip-lean' and open a PR.`;
+
+      document.getElementById("auto-cmd").textContent = AUTO_PROMPT;
+      wireCopy(document.getElementById("copy-auto"), AUTO_PROMPT);
+      wireCopy(document.getElementById("copy-propose"), PROPOSE_PROMPT);
+
+      // Auto-expand first 3 targets (or hash target) so landing page shows live rows immediately
+      const hashId = location.hash.replace(/^#/, "");
+      if (hashId) {
+        const match = INDEX.targets.find(t => hashId === t.id || hashId.startsWith(t.id + "-"));
+        if (match) expandedTargets.add(match.id);
+      }
+      INDEX.targets.slice(0, 3).forEach(t => expandedTargets.add(t.id));
+
+      document.querySelectorAll(".pill").forEach(p => {
+        p.addEventListener("click", () => {
+          document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+          p.classList.add("active");
+          activeFilter = p.dataset.filter;
+          visibleLimit = PAGE_SIZE;
+          renderTargets();
+        });
+      });
+      document.getElementById("search").addEventListener("input", e => {
+        query = e.target.value;
+        visibleLimit = PAGE_SIZE;
         renderTargets();
       });
-    });
-    document.getElementById("search").addEventListener("input", e => {
-      query = e.target.value;
-      renderTargets();
-    });
 
-    renderStats();
-    renderTargets();
-    renderBoards();
+      renderStats();
+      renderTargets();
+      renderBoards();
+    }
+
+    init();
   </script>
 </body>
 </html>

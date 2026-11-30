@@ -1,0 +1,41 @@
+{
+  "id": "rust-miniscript",
+  "name": "rust-miniscript",
+  "category": "Bitcoin Consensus",
+  "upstream_repo": "https://github.com/rust-bitcoin/rust-miniscript",
+  "pinned_commit": "open",
+  "spec": "BIP-379 / Miniscript Type System",
+  "summary": "Policy compiler and type system guaranteeing Bitcoin script soundness, non-malleability, and witness bounds.",
+  "proposed_by": "SamuelReeder",
+  "status": "active",
+  "rows": [
+    {
+      "id": "miniscript-type-soundness",
+      "claim": "B/V/K/W type rules guarantee every well-typed Miniscript compiles to a sound, non-malleable Bitcoin Script",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "difficulty": "medium",
+      "notes": "Great first target for pure-kernel Lean 4 inductive AST proofs.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "miniscript-timelock-mixing",
+      "claim": "Timelock-mixing detector rejects all policies combining incompatible height-based and time-based locks",
+      "kind": "claim",
+      "verifier": "Lean 4.33.1",
+      "difficulty": "medium",
+      "notes": "Claimable via PR with Lean 4 proof or Rust counterexample.",
+      "submissions": [],
+      "status": "open"
+    },
+    {
+      "id": "miniscript-crypto-hardness",
+      "claim": "Break secp256k1 ECDSA/Schnorr, SHA-256, or Bitcoin Core script interpreter consensus",
+      "kind": "assumed",
+      "notes": "Irreducible cryptographic & consensus assumption.",
+      "submissions": [],
+      "status": "assumed"
+    }
+  ]
+}

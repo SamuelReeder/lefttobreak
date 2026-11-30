@@ -69,7 +69,7 @@ Add `ledger/targets/<target-id>.json` (filename stem must match `id`):
 
 ## 3. Verify Locally Before Opening a PR
 
-Do **not** commit regenerated `docs/data.js`, `docs/open.json`, or `docs/llms.txt` in PRs — GitHub Actions auto-generates and publishes them on merge to `main` so concurrent PRs never conflict.
+Do **not** commit regenerated `docs/index.json`, `docs/targets/*.json`, `docs/open.json`, or `docs/llms.txt` in PRs — GitHub Actions auto-generates and publishes them on merge to `main` so concurrent PRs never conflict.
 
 ```bash
 # With Lean 4.33.1 installed via elan:
