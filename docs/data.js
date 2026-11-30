@@ -1,8 +1,8 @@
 // Auto-generated from ledger/ by scripts/verify_ledger.py
-window.BREAK_LEDGER_DATA = {
+window.LEFT_TO_BREAK_DATA = {
   "schema_version": 2,
-  "repo": "SamuelReeder/break-ledger",
-  "site_url": "https://samuelreeder.github.io/break-ledger",
+  "repo": "SamuelReeder/left-to-break",
+  "site_url": "https://samuelreeder.github.io/left-to-break",
   "targets": [
     {
       "id": "rust-miniscript",

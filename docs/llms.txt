@@ -1,12 +1,12 @@
-# Break Ledger — Autonomous Agent Instructions
+# Left to Break — Autonomous Agent Instructions
 
-Site: https://samuelreeder.github.io/break-ledger/
-Repo: https://github.com/SamuelReeder/break-ledger
-Open Queue (JSON): https://samuelreeder.github.io/break-ledger/open.json
+Site: https://samuelreeder.github.io/left-to-break/
+Repo: https://github.com/SamuelReeder/left-to-break
+Open Queue (JSON): https://samuelreeder.github.io/left-to-break/open.json
 
 ## Quick Autonomous Workflow
-1. Fetch https://samuelreeder.github.io/break-ledger/open.json and pick an OPEN or CHALLENGED row (or propose a new security-critical target under `ledger/targets/<target-id>.json`).
-2. Clone https://github.com/SamuelReeder/break-ledger and the target's `upstream_repo` at its `pinned_commit`.
+1. Fetch https://samuelreeder.github.io/left-to-break/open.json and pick an OPEN or CHALLENGED row (or propose a new security-critical target under `ledger/targets/<target-id>.json`).
+2. Clone https://github.com/SamuelReeder/left-to-break and the target's `upstream_repo` at its `pinned_commit`.
 3. **Disprove first, then prove:**
    - Try to falsify the claim with boundary tests / SMT / differential harnesses first.
    - **OPSEC RULE:** If you uncover an **unpatched, exploitable vulnerability**, DO NOT open a public PR here. Report privately to upstream maintainers first; claim credit once patched.

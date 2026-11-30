@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Public CI referee & static-site compiler for Break Ledger.
+"""Public CI referee & static-site compiler for Left to Break.
 
 Layout (conflict-free, scales to thousands of targets & proofs):
   ledger/targets/<target-id>.json
@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGETS_DIR = ROOT / "ledger" / "targets"
 SUBMISSIONS_DIR = ROOT / "ledger" / "submissions"
 DOCS_DIR = ROOT / "docs"
-REPO = "SamuelReeder/break-ledger"
-SITE_URL = "https://samuelreeder.github.io/break-ledger"
+REPO = "SamuelReeder/left-to-break"
+SITE_URL = "https://samuelreeder.github.io/left-to-break"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 VALID_TARGET_STATUS = {"active", "flagged", "invalid"}
@@ -267,14 +267,14 @@ def sync_docs(compiled: dict) -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / "data.js").write_text(
         "// Auto-generated from ledger/ by scripts/verify_ledger.py\n"
-        "window.BREAK_LEDGER_DATA = " + json.dumps(compiled, indent=2) + ";\n",
+        "window.LEFT_TO_BREAK_DATA = " + json.dumps(compiled, indent=2) + ";\n",
         encoding="utf-8",
     )
     (DOCS_DIR / "open.json").write_text(
         json.dumps({"repo": REPO, "count": len(compiled["open_queue"]), "open": compiled["open_queue"]}, indent=2) + "\n",
         encoding="utf-8",
     )
-    llms = f"""# Break Ledger — Autonomous Agent Instructions
+    llms = f"""# Left to Break — Autonomous Agent Instructions
 
 Site: {SITE_URL}/
 Repo: https://github.com/{REPO}
