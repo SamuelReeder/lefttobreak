@@ -1,0 +1,39 @@
+sha256('') = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  canonical bh = 47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=
+
+== C1: free 4th char of last quantum (65 accepted values, all same out) ==
+[OK] char43 in all 65 accepted chars -> out == sha256(''): 65/65 replayed
+
+== C2: 2 unused low bits of 3rd char of last quantum ('U'=20=0b010100 -> U,V,W,X) ==
+[OK] char42 variant: '47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' -> out=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 violated=0/4301
+[OK] char42 variant: '47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFV=' -> out=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 violated=0/4301
+[OK] char42 variant: '47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFW=' -> out=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 violated=0/4301
+[OK] char42 variant: '47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFX=' -> out=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 violated=0/4301
+
+== C3: '=' accepted anywhere as value 0 (documented upstream quirk) ==
+[OK] all 'A' + '='   (canonical): 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' -> out=0000000000000000000000000000000000000000000000000000000000000000 violated=0/4301
+[OK] 44 x '=': '============================================' -> out=0000000000000000000000000000000000000000000000000000000000000000 violated=0/4301
+[OK] 44 x 'A': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' -> out=0000000000000000000000000000000000000000000000000000000000000000 violated=0/4301
+[OK] '=' mid-string: 'AAAA=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' -> out=0000000000000000000000000000000000000000000000000000000000000000 violated=0/4301
+[OK] char42 'D' (value 3): 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/' -> out=0000000000000000000000000000000000000000000000000000000000000000 violated=0/4301
+
+== C4: standard decoders disagree on the non-canonical forms ==
+   python b64decode(validate=True)('47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFUA') -> 33 bytes e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b85500  (==H: False)
+   python b64decode(validate=True)('47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFX=') -> 32 bytes e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  (==H: True)
+   python b64decode(validate=True)(44x'=') -> error Leading padding not allowed
+
+== C5: non-unique witness for a FIXED input (IsZero.inv free when its argument is 0) ==
+[OK] in[43]='=': set equal_eqsign.inv(wire 3921) 0 -> 0: violated=0
+[OK] in[43]='=': set equal_eqsign.inv(wire 3921) 0 -> 1: violated=0
+[OK] in[43]='=': set equal_eqsign.inv(wire 3921) 0 -> 12345: violated=0
+[OK] in[43]='=': set equal_eqsign.inv(wire 3921) 0 -> 21888242871839275222246405745257275088548364400416034343698204186575808495616: violated=0
+[OK] in[12]='+': set equal_plus.inv(wire 1382) 0 -> 0: violated=0
+[OK] in[12]='+': set equal_plus.inv(wire 1382) 0 -> 1: violated=0
+[OK] in[12]='+': set equal_plus.inv(wire 1382) 0 -> 12345: violated=0
+[OK] in[12]='+': set equal_plus.inv(wire 1382) 0 -> 21888242871839275222246405745257275088548364400416034343698204186575808495616: violated=0
+[OK] in[13]='/': set equal_slash.inv(wire 1467) 0 -> 0: violated=0
+[OK] in[13]='/': set equal_slash.inv(wire 1467) 0 -> 1: violated=0
+[OK] in[13]='/': set equal_slash.inv(wire 1467) 0 -> 12345: violated=0
+[OK] in[13]='/': set equal_slash.inv(wire 1467) 0 -> 21888242871839275222246405745257275088548364400416034343698204186575808495616: violated=0
+[OK] control in[0]='4': perturb equal_plus.inv -> violated=1 (must be >0)
+
+SUMMARY replay: ALL OK
