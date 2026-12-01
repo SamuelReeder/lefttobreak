@@ -1,5 +1,6 @@
 import Conformance.Constraints
 import Conformance.DER
+import Conformance.PathBuilding
 
 #print axioms WebPKI.Constraints.excludedDominates
 #print axioms WebPKI.Constraints.permittedRequiresMatch
@@ -34,3 +35,24 @@ import Conformance.DER
 #print axioms WebPKI.DER.limitRejected
 #print axioms WebPKI.DER.tlvRoundtrip
 #print axioms WebPKI.DER.tlvCanonical
+
+#print axioms WebPKI.PathBuilding.exhaustedStops
+#print axioms WebPKI.PathBuilding.resourceBounds
+#print axioms WebPKI.PathBuilding.runOffers
+#print axioms WebPKI.PathBuilding.replay
+#print axioms WebPKI.PathBuilding.planComplete
+#print axioms WebPKI.PathBuilding.planNoHalt
+
+#print axioms WebPKI.PathBuilding.properties_iff
+#print axioms WebPKI.PathBuilding.buildBounds
+#print axioms WebPKI.PathBuilding.offersRoute
+#print axioms WebPKI.PathBuilding.returnedRoute
+#print axioms WebPKI.PathBuilding.returnedPath
+#print axioms WebPKI.PathBuilding.completeOrFatal
+#print axioms WebPKI.PathBuilding.purposeRecoverable
+#print axioms WebPKI.PathBuilding.complete
+#print axioms WebPKI.PathBuilding.initialCallFree
+#print axioms WebPKI.PathBuilding.anchorCanShareIdentity
+#print axioms WebPKI.PathBuilding.fatalValidatorCounterexample
+#print axioms WebPKI.PathBuilding.pathOnlyBudgetInsufficient
+#print axioms WebPKI.PathBuilding.regressionChecks
