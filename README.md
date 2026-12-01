@@ -6,7 +6,7 @@
 
 <p>
   <a href="https://samuelreeder.github.io/lefttobreak/"><img src="https://img.shields.io/badge/live%20ledger-open%20site-2ea44f?style=for-the-badge" alt="Live Ledger" /></a>
-  <img src="https://img.shields.io/badge/Lean%204.33.1-90%20theorems-0969da?style=for-the-badge" alt="90 Lean 4 Theorems" />
+  <img src="https://img.shields.io/badge/Lean%204.33.1-176%20theorems-0969da?style=for-the-badge" alt="176 Lean 4 Theorems" />
   <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributing-guide-8957e5?style=for-the-badge" alt="Contributing Guide" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-6e7681?style=for-the-badge" alt="MIT License" /></a>
 </p>
