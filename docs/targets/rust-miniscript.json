@@ -26,8 +26,24 @@
       "verifier": "Lean 4.33.1",
       "difficulty": "medium",
       "notes": "Claimable via PR with Lean 4 proof or Rust counterexample.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "rust-miniscript",
+          "row_id": "miniscript-timelock-mixing",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Lean 4.33.1",
+          "theorems": 64,
+          "artifact": "proofs/rust-miniscript/Timelock.lean",
+          "submitted_at": "2026-12-01T07:00:00Z",
+          "notes": "Verified at rust-miniscript HEAD adf262b349c2837d6e3368c3e057568710c442c8. Pure-kernel proof that combine_threshold / Policy::timelock_info / the Miniscript Terminal fold flag every policy with an exact-k satisfaction mixing CSV or CLTV height+time locks (unconditional), and are exact (no spurious rejections) for unsat-free inputs with 1<=k<=n; plus u32 lock-classifier exclusivity/exhaustiveness and upstream regression checks. Cross-checked by a Rust differential harness against the real crate (~2.1M inputs, 0 false negatives).",
+          "_file": "ledger/submissions/rust-miniscript/miniscript-timelock-mixing/001-samuelreeder.json",
+          "_order_ts": "2026-12-01T11:40:54-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
     },
     {
       "id": "miniscript-crypto-hardness",

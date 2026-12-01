@@ -3,11 +3,11 @@
   "repo": "SamuelReeder/lefttobreak",
   "site_url": "https://samuelreeder.github.io/lefttobreak",
   "stats": {
-    "theorems": 89,
-    "submissions": 12,
-    "open": 11,
-    "disproved": 3,
-    "proved": 9,
+    "theorems": 175,
+    "submissions": 15,
+    "open": 8,
+    "disproved": 4,
+    "proved": 11,
     "challenged": 0
   },
   "targets": [
@@ -22,13 +22,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 2,
-        "proved": 0,
+        "open": 1,
+        "proved": 1,
         "disproved": 0,
         "challenged": 0,
         "assumed": 1
       },
-      "pct_closed": 0,
+      "pct_closed": 50,
       "search_text": "rust-miniscript rust-miniscript bitcoin consensus bip-379 / miniscript type system miniscript-type-soundness miniscript-timelock-mixing miniscript-crypto-hardness b/v/k/w type rules guarantee every well-typed miniscript compiles to a sound, non-malleable bitcoin script timelock-mixing detector rejects all policies combining incompatible height-based and time-based locks break secp256k1 ecdsa/schnorr, sha-256, or bitcoin core script interpreter consensus"
     },
     {
@@ -82,13 +82,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 1,
-        "proved": 1,
+        "open": 0,
+        "proved": 2,
         "disproved": 1,
         "challenged": 0,
         "assumed": 1
       },
-      "pct_closed": 67,
+      "pct_closed": 100,
       "search_text": "rustls-webpki rustls-webpki web pki / tls rfc 5280 (x.509 name constraints & der) webpki-name-constraints webpki-rollover webpki-path-building webpki-crypto-hardness name constraints enforce excluded-subtree dominance, permitted-subtree matching, ipv4/ipv6 cidr masks, dns label boundaries, and canonical der lengths non-final self-issued rollover intermediates are exempt from name constraints per rfc 5280 \u00a74.2.1.10 certificate chain path-building termination, depth-limit enforcement, and key-usage/eku checks forge rsa / ecdsa / ed25519 signatures or compromise a trusted root ca"
     },
     {
@@ -122,13 +122,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 2,
+        "open": 1,
         "proved": 0,
-        "disproved": 0,
+        "disproved": 1,
         "challenged": 0,
         "assumed": 1
       },
-      "pct_closed": 0,
+      "pct_closed": 50,
       "search_text": "zkemail-dkim-circuits zk-email-verify zk circuits rfc 6376 (dkim) + bn254 r1cs soundness zkemail-base64-unique zkemail-sha256-padding zkemail-crypto-hardness base64 decoding & padding constraints admit a unique canonical witness per decoded byte string dynamic sha-256 padding and selectsubarray bounds prevent header-boundary smuggling break bn254 groth16 soundness, rsa-2048 dkim keys, or dnssec/mail-provider dkim signing"
     }
   ],
@@ -136,9 +136,9 @@
     "contributors": [
       {
         "name": "SamuelReeder",
-        "points": 294,
-        "proofs": 129,
-        "disproofs": 3,
+        "points": 425,
+        "proofs": 215,
+        "disproofs": 4,
         "audits": 0,
         "penalties": 0
       }
@@ -146,22 +146,22 @@
     "models": [
       {
         "name": "Opus 5.5",
-        "points": 182,
-        "proofs": 67,
-        "disproofs": 3,
+        "points": 281,
+        "proofs": 131,
+        "disproofs": 4,
+        "audits": 0
+      },
+      {
+        "name": "Astra 6.2",
+        "points": 72,
+        "proofs": 52,
+        "disproofs": 0,
         "audits": 0
       },
       {
         "name": "Gemini 4 Neon + Opus 5.5",
         "points": 53,
         "proofs": 23,
-        "disproofs": 0,
-        "audits": 0
-      },
-      {
-        "name": "Astra 6.2",
-        "points": 40,
-        "proofs": 30,
         "disproofs": 0,
         "audits": 0
       },

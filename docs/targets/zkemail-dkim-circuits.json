@@ -16,8 +16,24 @@
       "verifier": "Z3 + raw R1CS replay",
       "difficulty": "medium",
       "notes": "Claimable with Z3 proof or concrete multi-witness R1CS counterexample.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "zkemail-dkim-circuits",
+          "row_id": "zkemail-base64-unique",
+          "kind": "disproof",
+          "contributor": "SamuelReeder",
+          "model": "Opus 5.5",
+          "verifier": "Z3 + raw R1CS replay",
+          "theorems": 79,
+          "artifact": "proofs/zkemail-dkim-circuits/base64-unique/RESULTS.md",
+          "submitted_at": "2026-12-01T10:00:00Z",
+          "notes": "Verified at zk-email-verify HEAD 066c8742a5e60519597697e579333b703ffa6ad2. Base64Decode(32): output is deterministic in the input (Z3 on raw R1CS), and the accepted alphabet is exactly the 64 base64 chars plus '=' (no non-byte aliasing despite unranged LessThan(8)). But the claim fails: every 32-byte output has >= 260 accepted 44-char inputs ('='/'A', 2 dropped low bits of char 42, ignored char 43), e.g. canonical sha256('') bh '...hSuFU=' vs '...hSuFX=' / '...hSuFUA', and IsZero inv wires are free (p^m witnesses). Replayed on raw R1CS (0/4301 violated). Not exploitable: bh is RSA-signed and the map is many-to-one, so no header yields two hashes.",
+          "_file": "ledger/submissions/zkemail-dkim-circuits/zkemail-base64-unique/001-samuelreeder.json",
+          "_order_ts": "2026-12-01T11:41:04-05:00",
+          "ci_verified": false
+        }
+      ],
+      "status": "disproved"
     },
     {
       "id": "zkemail-sha256-padding",

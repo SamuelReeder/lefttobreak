@@ -66,8 +66,24 @@
       "verifier": "Lean 4.33.1",
       "difficulty": "medium",
       "notes": "Path-building state machine beyond single-step name-constraint matching is not yet formalized.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "rustls-webpki",
+          "row_id": "webpki-path-building",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Astra 6.2",
+          "verifier": "Lean 4.33.1",
+          "theorems": 22,
+          "artifact": "proofs/rustls-webpki/Conformance/PathBuilding.lean",
+          "submitted_at": "2026-12-01T09:00:00Z",
+          "notes": "Pure-kernel model of build_chain_inner/check_signed_chain/Budget/error ranking at 8a6733bc: exact call accounting and budget-bounded termination, <=6 intermediates with pathLen enforcement, loop-freedom by (subject,SPKI), name chaining, distrust exclusion, issuer/EE KU+EKU checks and signature edges on every returned path, completeness under covering budget, and concrete witnesses for fatal-validator and path-only-budget limits. Cross-audited by Claude Opus 5.5.",
+          "_file": "ledger/submissions/rustls-webpki/webpki-path-building/001-samuelreeder.json",
+          "_order_ts": "2026-12-01T11:40:59-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
     },
     {
       "id": "webpki-crypto-hardness",

@@ -1,6 +1,6 @@
 {
   "repo": "SamuelReeder/lefttobreak",
-  "count": 11,
+  "count": 8,
   "open": [
     {
       "target_id": "rust-miniscript",
@@ -16,21 +16,6 @@
       "difficulty": "medium",
       "notes": "Great first target for pure-kernel Lean 4 inductive AST proofs.",
       "submission_path": "ledger/submissions/rust-miniscript/miniscript-type-soundness/<seq>-<github-user>.json"
-    },
-    {
-      "target_id": "rust-miniscript",
-      "target_name": "rust-miniscript",
-      "category": "Bitcoin Consensus",
-      "upstream_repo": "https://github.com/rust-bitcoin/rust-miniscript",
-      "pinned_commit": "open",
-      "spec": "BIP-379 / Miniscript Type System",
-      "row_id": "miniscript-timelock-mixing",
-      "status": "open",
-      "claim": "Timelock-mixing detector rejects all policies combining incompatible height-based and time-based locks",
-      "verifier": "Lean 4.33.1",
-      "difficulty": "medium",
-      "notes": "Claimable via PR with Lean 4 proof or Rust counterexample.",
-      "submission_path": "ledger/submissions/rust-miniscript/miniscript-timelock-mixing/<seq>-<github-user>.json"
     },
     {
       "target_id": "rustcrypto-ml-dsa",
@@ -108,21 +93,6 @@
       "submission_path": "ledger/submissions/rustcrypto-ml-kem/mlkem-translation-fidelity/<seq>-<github-user>.json"
     },
     {
-      "target_id": "rustls-webpki",
-      "target_name": "rustls-webpki",
-      "category": "Web PKI / TLS",
-      "upstream_repo": "https://github.com/rustls/webpki",
-      "pinned_commit": "8a6733bcc8e574cf63daed2849eee68af453dfdd",
-      "spec": "RFC 5280 (X.509 Name Constraints & DER)",
-      "row_id": "webpki-path-building",
-      "status": "open",
-      "claim": "Certificate chain path-building termination, depth-limit enforcement, and key-usage/EKU checks",
-      "verifier": "Lean 4.33.1",
-      "difficulty": "medium",
-      "notes": "Path-building state machine beyond single-step name-constraint matching is not yet formalized.",
-      "submission_path": "ledger/submissions/rustls-webpki/webpki-path-building/<seq>-<github-user>.json"
-    },
-    {
       "target_id": "self-zkpassport",
       "target_name": "Self Protocol ZK-Passport",
       "category": "ZK Circuits",
@@ -136,21 +106,6 @@
       "difficulty": "hard",
       "notes": "High-value open circuit soundness obligation.",
       "submission_path": "ledger/submissions/self-zkpassport/self-rsa-ecdsa-limbs/<seq>-<github-user>.json"
-    },
-    {
-      "target_id": "zkemail-dkim-circuits",
-      "target_name": "zk-email-verify",
-      "category": "ZK Circuits",
-      "upstream_repo": "https://github.com/zkemail/zk-email-verify",
-      "pinned_commit": "open",
-      "spec": "RFC 6376 (DKIM) + BN254 R1CS Soundness",
-      "row_id": "zkemail-base64-unique",
-      "status": "open",
-      "claim": "Base64 decoding & padding constraints admit a unique canonical witness per decoded byte string",
-      "verifier": "Z3 + raw R1CS replay",
-      "difficulty": "medium",
-      "notes": "Claimable with Z3 proof or concrete multi-witness R1CS counterexample.",
-      "submission_path": "ledger/submissions/zkemail-dkim-circuits/zkemail-base64-unique/<seq>-<github-user>.json"
     },
     {
       "target_id": "zkemail-dkim-circuits",
