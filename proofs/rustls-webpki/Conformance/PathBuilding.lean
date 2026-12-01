@@ -73,13 +73,21 @@ theorem properties_iff (time : Nat) (validate : List Nat → Option Error) (r : 
 
 /-- Parameters for src/verify_cert.rs:23–32,48–64. The input lists are decoded
 and flattened. This lane selects absent revocation, name constraints and path
-callbacks. A failed signature predicate denotes InvalidSignatureForPublicKey.
-The model does not parse DER or distinguish algorithm negotiation failures. -/
+callbacks. A subject mismatch gives UnknownIssuer. Malformed DER is outside
+the decoded pool. Its parse-rejection abstraction is a charged examination
+ending immediately in UnknownIssuer. Rust can report parse errors of
+ranks 250, 130, 40 or 10 (src/cert.rs:48–97, src/error.rs:255–329).
+A failed signature predicate collapses recoverable verification errors to
+InvalidSignatureForPublicKey (rank 260). With the same rejected candidates and
+charges, these substitutions can change the final recoverable diagnostic.
+Success and fatal outcomes are unaffected (recoverableErrorsInvariant). -/
 structure Pool where
   intermediates : List Cert
   anchors : List Anchor
   matchesName : Nat → Nat → Bool
   signatureOK : Cert → Nat → Bool
+  /-- The empty distrust default is test-only. PathBuilder::new uses the eight
+  entries of DISTRUSTED_SPKIS (src/verify_cert.rs:63,1044–1054). -/
   distrusted : Nat → Bool := fun _ => false
   time : Nat := 0
   validate : List Nat → Option Error := purpose 0 false
@@ -156,12 +164,10 @@ def build (p : Pool) (leaf : Cert) (b : Budget := {}) :=
   run (buildInner p leaf [] maxSubCaCount) b
 
 theorem buildBounds (p : Pool) (leaf : Cert) (b : Budget) :
-    1 + entries (build p leaf b).trace ≤ b.calls + 1 ∧
-    (build p leaf b).trace.count .signature ≤ b.signatures ∧
-    (build p leaf b).trace.count .examine ≤ b.examinations := by
-  have := resourceBounds (buildInner p leaf [] maxSubCaCount) b
-  unfold build
-  omega
+    let r := build p leaf b
+    entries r.trace + r.trace.count .full + r.left.calls = b.calls ∧
+    r.trace.count .signature ≤ b.signatures ∧ r.trace.count .examine ≤ b.examinations :=
+  ⟨callAccounting _ b, (resourceBounds _ b).2⟩
 
 /-- An independent path witness. Each step names a pool member and its local
 conditions. It contains neither a budget nor a search result. -/
@@ -243,17 +249,24 @@ private theorem Route.headOK (route : Route p leaf ms v) : headCheck p leaf ms =
   cases route <;> assumption
 
 private theorem headProperties (h : headCheck p leaf ms = none) :
+    p.distrusted (ms.headD leaf).spki = false ∧
     Properties p.time p.validate (role ms) (ms.length - 1) (ms.headD leaf) := by
   simp only [headCheck] at h
   split at h
   · contradiction
-  · exact (properties_iff ..).mp h
+  · exact ⟨Bool.eq_false_iff.mpr ‹¬ _›, (properties_iff ..).mp h⟩
 
 /-- Splitting above and below the intermediate exposes the exact subordinate
 CA count used at that issuer (src/verify_cert.rs:178–185,585–592). -/
 def IssuersChecked (p : Pool) (ms : List Cert) : Prop :=
   ∀ above c below, ms = above ++ c :: below →
     c ∈ p.intermediates ∧ Properties p.time p.validate .issuer below.length c
+
+/-- Issuer-to-subject checks in signature-check order, starting at the anchor
+(src/verify_cert.rs:121–125 and src/cert.rs:90–95). -/
+def NameChain (matchesName : Nat → Nat → Bool) (subject : Nat) : List Cert → Prop
+  | [] => True
+  | c :: cs => matchesName c.issuer subject = true ∧ NameChain matchesName c.subject cs
 
 structure Validated (p : Pool) (leaf : Cert) (v : Path) : Prop where
   endEntity : v.leaf = leaf
@@ -263,28 +276,41 @@ structure Validated (p : Pool) (leaf : Cert) (v : Path) : Prop where
   issuersChecked : IssuersChecked p v.issuers
   trustAnchor : v.anchor ∈ p.anchors
   signatures : Signed p v.anchor.spki (certs v.leaf v.issuers)
+  names : NameChain p.matchesName v.anchor.subject (certs v.leaf v.issuers)
+  allowedKeys : ∀ key ∈ v.anchor.spki :: (certs v.leaf v.issuers).map Cert.spki, p.distrusted key = false
 
 private theorem routeValidated (route : Route p leaf ms v)
     (depth : ms.length ≤ maxSubCaCount) (unique : ((certs leaf ms).map identity).Nodup)
     (endEntity : Properties p.time p.validate .endEntity 0 leaf)
-    (checked : IssuersChecked p ms) : Validated p leaf v := by
+    (checked : IssuersChecked p ms)
+    (names : ∀ subject, p.matchesName (ms.headD leaf).issuer subject = true →
+      NameChain p.matchesName subject (certs leaf ms))
+    (keys : ∀ key ∈ (certs leaf ms).map Cert.spki, p.distrusted key = false) : Validated p leaf v := by
   induction route with
-  | anchor _ ha _ _ hs => exact ⟨rfl, depth, unique, endEntity, checked, ha, hs⟩
-  | @issuer ms c _ _ hc _ fresh space rest ih =>
+  | anchor _ ha name trusted hs =>
+    exact ⟨rfl, depth, unique, endEntity, checked, ha, hs, names _ name,
+      List.forall_mem_cons.mpr ⟨trusted, keys⟩⟩
+  | @issuer ms c _ _ hc name fresh space rest ih =>
+    obtain ⟨trusted, properties⟩ := headProperties rest.headOK
     apply ih (by simp; omega) (List.nodup_cons.mpr ⟨fresh, unique⟩)
-    intro above issuer below splitPath
-    cases above with
-    | nil =>
-      obtain ⟨rfl, rfl⟩ := List.cons.inj splitPath
-      exact ⟨hc, by simpa [role] using headProperties rest.headOK⟩
-    | cons a as => exact checked as issuer below (List.cons.inj splitPath).2
+    · intro above issuer below splitPath
+      cases above with
+      | nil =>
+        obtain ⟨rfl, rfl⟩ := List.cons.inj splitPath
+        exact ⟨hc, by simpa [role] using properties⟩
+      | cons a as => exact checked as issuer below (List.cons.inj splitPath).2
+    · exact fun _ parent => ⟨parent, names _ name⟩
+    · exact List.forall_mem_cons.mpr ⟨trusted, keys⟩
 
 theorem returnedPath (p : Pool) (leaf : Cert) (b : Budget) (v : Path)
     (ok : (build p leaf b).result = .ok v) : Validated p leaf v := by
   have route := returnedRoute p leaf b v ok
-  apply routeValidated route (by decide) (by simp [certs]) (headProperties route.headOK)
-  intro above c below h
-  simp at h
+  obtain ⟨trusted, properties⟩ := headProperties route.headOK
+  apply routeValidated route (by decide) (by simp [certs]) properties
+  · intro above c below h
+    simp at h
+  · exact fun _ name => ⟨name, trivial⟩
+  · simpa [certs] using trusted
 
 /-- With enough credit for the ordered search, a route guarantees success or
 an explicit fatal error supplied by a check, even for a custom EKU validator. -/
@@ -370,6 +396,19 @@ theorem complete (p : Pool) (leaf : Cert) (b : Budget) (witness : Route p leaf [
   · exact ok
   · rw [build, (replay _ b budget).1] at halt
     exact False.elim (planNoHalt _ (buildRecoverable p policy leaf [] _) e halt)
+
+/-- Rust's byte-equality checks and SPKI-list membership on equality-preserving
+identifiers (src/cert.rs:90–95 and src/verify_cert.rs:63,107–112,121–132).
+The list parameter can be the eight upstream entries or any replacement list. -/
+theorem rustConfiguration (p : Pool) (blocked : List Nat) (leaf : Cert) (b : Budget := {}) :
+    let rust := { p with matchesName := (· == ·), distrusted := blocked.contains }
+    let r := build rust leaf b
+    (∀ v, r.result = .ok v → Validated rust leaf v) ∧
+    (entries r.trace + r.trace.count .full + r.left.calls = b.calls ∧ r.trace.count .signature ≤ b.signatures ∧
+      r.trace.count .examine ≤ b.examinations) ∧
+    (∀ v, Route rust leaf [] v → ValidatorRecoverable p.validate →
+      Covers b (plan (buildInner rust leaf [] maxSubCaCount)).trace → ∃ path, r.result = .ok path) :=
+  ⟨returnedPath _ leaf b, buildBounds _ leaf b, fun _ => complete _ leaf b⟩
 
 private def node (n : Nat) : Cert :=
   { subject := n, spki := n, issuer := n+1, ca := n != 0 }

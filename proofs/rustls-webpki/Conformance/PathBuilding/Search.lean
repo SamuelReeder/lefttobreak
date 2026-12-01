@@ -134,6 +134,48 @@ def run : Search α → Budget → Run α
       ⟨result, r.left, l.trace ++ r.trace⟩
     | _ => l
 
+/-- Two searches with identical checks and charges may report different
+recoverable errors at each rejection (src/verify_cert.rs:898–915). -/
+inductive SameChecks : Search α → Search α → Prop where
+  | ok (v : α) : SameChecks (.ok v) (.ok v)
+  | reject {e f} (h : e = f ∨ (e.fatal = false ∧ f.fatal = false)) :
+      SameChecks (.reject e) (.reject f)
+  | charge (w : Work) {s t} (next : SameChecks (s ()) (t ())) :
+      SameChecks (.charge w s) (.charge w t)
+  | choice {s t u v} (first : SameChecks (s ()) (t ())) (second : SameChecks (u ()) (v ())) :
+      SameChecks (.choice s u) (.choice t v)
+
+/-- Keep the returned value or the fatal error. A recoverable rejection has no payload here. -/
+def Outcome.classify : Outcome α → Option (Except Error α)
+  | .ok v => some (.ok v)
+  | .halt e => some (.error e)
+  | .retry _ => none
+
+theorem recoverableErrorsInvariant {s t : Search α} (same : SameChecks s t) (b : Budget) :
+    (run s b).left = (run t b).left ∧ (run s b).trace = (run t b).trace ∧
+    (run s b).result.classify = (run t b).result.classify := by
+  induction same generalizing b with
+  | ok => exact ⟨rfl, rfl, rfl⟩
+  | reject h =>
+    rcases h with rfl | ⟨he, hf⟩
+    · exact ⟨rfl, rfl, rfl⟩
+    · simp [run, Outcome.ofError, he, hf, Outcome.classify]
+  | charge w _ ih =>
+    simp only [run]
+    split
+    · exact ⟨rfl, rfl, rfl⟩
+    · obtain ⟨hb, ht, hr⟩ := ih (w.debit b)
+      exact ⟨hb, congrArg (w :: ·) ht, hr⟩
+  | @choice s t u v _ _ ih₁ ih₂ =>
+    obtain ⟨hb, ht, hr⟩ := ih₁ b
+    simp only [run, hb, ht]
+    cases hs : (run (s ()) b).result <;> cases ht₁ : (run (t ()) b).result <;>
+      simp [hs, ht₁, Outcome.classify] at hr ⊢ <;> try simp_all
+    obtain ⟨hb', ht', hr'⟩ := ih₂ (run (t ()) b).left
+    cases hu : (run (u ()) (run (t ()) b).left).result <;>
+      cases hv : (run (v ()) (run (t ()) b).left).result <;>
+        simp_all [Outcome.classify]
+
 theorem exhaustedStops (w : Work) (b : Budget) (next other : Unit → Search α)
     (h : w.available b = 0) :
     run (.choice (fun _ => .charge w next) other) b = ⟨.halt w.error, b, []⟩ ∧
@@ -169,6 +211,13 @@ private theorem accounts (s : Search α) (b : Budget) : Accounts b (run s b) := 
     split <;> try exact hl
     simp only [Accounts, callCharges, entries, List.count_append] at *
     omega
+
+/-- Each charged call either enters recursion or encounters a full path
+(src/verify_cert.rs:183–185,943–946). -/
+theorem callAccounting (s : Search α) (b : Budget) :
+    let r := run s b
+    entries r.trace + r.trace.count .full + r.left.calls = b.calls :=
+  (accounts s b).1
 
 theorem resourceBounds (s : Search α) (b : Budget) :
     entries (run s b).trace ≤ b.calls ∧

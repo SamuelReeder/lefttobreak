@@ -36,7 +36,9 @@ import Conformance.PathBuilding
 #print axioms WebPKI.DER.tlvRoundtrip
 #print axioms WebPKI.DER.tlvCanonical
 
+#print axioms WebPKI.PathBuilding.recoverableErrorsInvariant
 #print axioms WebPKI.PathBuilding.exhaustedStops
+#print axioms WebPKI.PathBuilding.callAccounting
 #print axioms WebPKI.PathBuilding.resourceBounds
 #print axioms WebPKI.PathBuilding.runOffers
 #print axioms WebPKI.PathBuilding.replay
@@ -51,6 +53,7 @@ import Conformance.PathBuilding
 #print axioms WebPKI.PathBuilding.completeOrFatal
 #print axioms WebPKI.PathBuilding.purposeRecoverable
 #print axioms WebPKI.PathBuilding.complete
+#print axioms WebPKI.PathBuilding.rustConfiguration
 #print axioms WebPKI.PathBuilding.initialCallFree
 #print axioms WebPKI.PathBuilding.anchorCanShareIdentity
 #print axioms WebPKI.PathBuilding.fatalValidatorCounterexample
