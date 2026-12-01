@@ -43,6 +43,21 @@ All paths and inclusive line spans below refer to the pinned Rust revision. Lean
 | Lean kernel and tactics | All rows | Pinned Lean 4.33.1 with bundled libraries, no external Lake packages. Bitwise distribution is proved bit by bit in pure Lean core (`BitVec.xor_eq_zero_iff`). All exported theorems have an axiom report in `Conformance.lean`. Their combined dependencies are `propext`, `Classical.choice`, and `Quot.sound`. |
 | Source fidelity and runtime | `src/subject_name/mod.rs:18–83,226–264,284–315`, `src/der.rs:40–42` | The kernel checks the hand translation. Raw GeneralSubtree parsing, path enumeration, Rust compilation, reader implementation, allocation, and hardware are outside the proof. The Rust rollover test exercises the public path builder separately. |
 
+## Path building (`Conformance/PathBuilding.lean`, row `webpki-path-building`)
+
+This models `build_chain_inner`, `check_signed_chain`, `Budget`, `loop_while_non_fatal_error`, error ranking and `is_fatal`, and `check_issuer_independent_properties`. The source is `src/verify_cert.rs:94–620` and `src/error.rs:255–354`. Name matching, signature verification and the EKU validator are parameters, so the theorems hold for every certificate pool. `rustConfiguration` instantiates them for the configuration Rust uses: byte-equality name matching and an arbitrary distrusted-SPKI list (Rust ships 8 entries).
+
+| Theorem | Machine-checked result |
+|---|---|
+| `buildBounds`, `resourceBounds`, `exhaustedStops` | Termination with an exact accounting. Recursive entries, plus failed pushes at full depth, plus remaining call credit equal the initial `build_chain_calls` allowance; the first entry is free. Signature and examination counters never exceed their allowances (defaults 100 / 200 000 / 500 000). Exhaustion is fatal and stops the search immediately. |
+| `returnedPath`, `returnedRoute`, `runOffers` | Every returned chain has at most `MAX_SUB_CA_COUNT = 6` intermediates and respects every issuer's `pathLenConstraint`. No two certificates share a `(subject, SPKI)`. Each issuer's name equals the subject of the certificate above it. It ends at a trust anchor, and no certificate or anchor in it has a distrusted SPKI. Each intermediate passed the issuer checks (cA, `keyCertSign` if KU is present, EKU) and the end entity passed the end-entity checks. Every signature edge verified. |
+| `properties_iff` | The local check succeeds exactly when the validity period, role, path length, KU and EKU conditions hold. |
+| `complete`, `completeOrFatal`, `planNoHalt`, `purposeRecoverable` | If a valid route exists and the budget covers the ordered search, the builder succeeds, possibly with a different valid path, for both built-in EKU policies. |
+| `recoverableErrorsInvariant` | Replacing recoverable diagnostics does not change the success path or fatal error, the charge trace, or the remaining budget. |
+| `fatalValidatorCounterexample`, `pathOnlyBudgetInsufficient`, `anchorCanShareIdentity` | Witnesses for the limits. A custom EKU validator returning a fatal error can hide a later valid route. A budget sized only for the witness path is not enough, because a failed earlier anchor uses up a signature check. A separately stored anchor may share the leaf's identity. |
+
+**Abstractions.** DER parsing, cryptography, revocation, name constraints (covered above) and the optional `verify_path` callback are outside this model. Malformed or non-matching intermediates give `UnknownIssuer` here, where Rust returns a ranked parse error, and all signature failures collapse to rank 260. `recoverableErrorsInvariant` shows that only the final recoverable diagnostic can differ; success and fatal outcomes cannot. An independent read-only audit (Claude Opus 5.5) checked search order, loop identity, depth, budget order, error ranks and the issuer checks line by line against the pinned source and found no behavioural mismatch.
+
 ## Reproduction
 
 From the repository root, build the default target. The build treats warnings as errors and prints axiom dependencies for every exported theorem.
