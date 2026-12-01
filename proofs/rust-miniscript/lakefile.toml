@@ -1,0 +1,9 @@
+name = "miniscript-timelock"
+version = "0.1.0"
+defaultTargets = ["Timelock"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Timelock"
