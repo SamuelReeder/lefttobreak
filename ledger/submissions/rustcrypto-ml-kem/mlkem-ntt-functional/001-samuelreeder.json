@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-ntt-functional",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Gemini 4 Neon",
+  "verifier": "Lean 4.33.1",
+  "theorems": 22,
+  "artifact": "proofs/rustcrypto-ml-kem/NttFunctional.lean",
+  "submitted_at": "2026-12-02T08:22:10Z",
+  "notes": "Proved full functional correctness of RustCrypto ml-kem NTT, InvNTT, MultiplyNTTs, and zeta/gamma/Montgomery tables (commit b26db85a9b44e532a0167333ce34743b6886e22c): FIPS 203 table conformance, exact polynomial evaluation mod (X^2 - zeta^(2*BitRev_7(i)+1)), InvNTT(NTT(f)) = f, NTT(InvNTT(f)) = f, convolution theorem in Z_3329[X]/(X^256+1), and end-to-end refinement to montgomery.rs loops with no-overflow bounds and canonical outputs."
+}
