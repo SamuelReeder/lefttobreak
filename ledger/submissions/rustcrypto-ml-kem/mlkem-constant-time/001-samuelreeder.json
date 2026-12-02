@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-kem",
+  "row_id": "mlkem-constant-time",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Gemini 4 Neon",
+  "verifier": "objdump / release asm CT audit",
+  "theorems": 42,
+  "artifact": "proofs/rustcrypto-ml-kem/ct_audit/RESULTS.md",
+  "submitted_at": "2026-12-02T08:15:00Z",
+  "notes": "42 release x86-64 asm CT checks (default-alloc + no-std-no-alloc, ML-KEM-512/768/1024) via objdump -d -l on commit b26db85a9b44e532a0167333ce34743b6886e22c: 0 div/idiv, 0 secret-dependent branches, 0 secret-indexed memory accesses."
+}
