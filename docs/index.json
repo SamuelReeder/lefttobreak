@@ -3,11 +3,11 @@
   "repo": "SamuelReeder/lefttobreak",
   "site_url": "https://samuelreeder.github.io/lefttobreak",
   "stats": {
-    "theorems": 175,
-    "submissions": 15,
-    "open": 8,
+    "theorems": 355,
+    "submissions": 19,
+    "open": 4,
     "disproved": 4,
-    "proved": 11,
+    "proved": 15,
     "challenged": 0
   },
   "targets": [
@@ -22,13 +22,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 1,
-        "proved": 1,
+        "open": 0,
+        "proved": 2,
         "disproved": 0,
         "challenged": 0,
         "assumed": 1
       },
-      "pct_closed": 50,
+      "pct_closed": 100,
       "search_text": "rust-miniscript rust-miniscript bitcoin consensus bip-379 / miniscript type system miniscript-type-soundness miniscript-timelock-mixing miniscript-crypto-hardness b/v/k/w type rules guarantee every well-typed miniscript compiles to a sound, non-malleable bitcoin script timelock-mixing detector rejects all policies combining incompatible height-based and time-based locks break secp256k1 ecdsa/schnorr, sha-256, or bitcoin core script interpreter consensus"
     },
     {
@@ -42,13 +42,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 2,
-        "proved": 4,
+        "open": 1,
+        "proved": 5,
         "disproved": 0,
         "challenged": 0,
         "assumed": 2
       },
-      "pct_closed": 67,
+      "pct_closed": 83,
       "search_text": "rustcrypto-ml-dsa rustcrypto ml-dsa post-quantum crypto nist fips 204 (ml-dsa-44/65/87) mldsa-power2round mldsa-decompose mldsa-hints-reconstruct mldsa-hint-canonical mldsa-signing-loop mldsa-constant-time mldsa-crypto-hardness mldsa-platform power2round (alg 35) is panic-free, within spec bounds, and satisfies (r1 * 2^13 + r0) mod q = r for all r < q decompose / highbits / lowbits (algs 36-38), barrett / ct_div, and the r - r0 = q - 1 wrap case match fips 204 makehint / usehint (algs 39-40) match fips 204 and satisfy usehint(makehint(z, r), r) = highbits(r + z) for ||z||_inf <= gamma2 hintbitpack / hintbitunpack (algs 20-21) form a canonical bijection and strictly reject all malformed/malleable encodings signing rejection loop norm bounds (||z||_inf < gamma1 - beta, ||r0||_inf < gamma2 - beta) and ntt correctness no secret-dependent timing or memory access during signing in release assembly break module-lwe / module-sis or shake256 compromise rustc / llvm codegen or cpu hardware integrity"
     },
     {
@@ -62,13 +62,13 @@
       "proposed_by": "SamuelReeder",
       "status": "active",
       "counts": {
-        "open": 3,
-        "proved": 3,
+        "open": 1,
+        "proved": 5,
         "disproved": 1,
         "challenged": 0,
         "assumed": 2
       },
-      "pct_closed": 57,
+      "pct_closed": 86,
       "search_text": "rustcrypto-ml-kem rustcrypto ml-kem post-quantum crypto nist fips 203 (ml-kem-512/768/1024) mlkem-compress mlkem-encoding mlkem-modular-ntt-bounds mlkem-barrett-boundary mlkem-ntt-functional mlkem-constant-time mlkem-translation-fidelity mlkem-crypto-hardness mlkem-platform compress / decompress (all d <= 11) match exact fips 203 rational rounding without u64/u32 overflow byteencode_12 / bytedecode_12 form a bijection and encapsulation-key re-encode accepts iff every 12-bit field < 3329 montgomery / i16 barrett reduction, butterfly arithmetic, and k <= 4 accumulation stay within bounds without overflow unconstrained module-lattice::barrett_reduce returns canonical output for all u32 full ntt / invntt loop + zeta table equals polynomial multiplication in z_q[x]/(x^256 + 1) no secret-dependent branches or memory accesses in compiled release assembly mechanical rust-to-lean extraction (eliminating manual translation from tcb) break module-lwe (ml-kem-512/768/1024) or sha3 / shake256 compromise rustc / llvm codegen or cpu hardware integrity"
     },
     {
@@ -136,8 +136,8 @@
     "contributors": [
       {
         "name": "SamuelReeder",
-        "points": 425,
-        "proofs": 215,
+        "points": 687,
+        "proofs": 437,
         "disproofs": 4,
         "audits": 0,
         "penalties": 0
@@ -146,9 +146,16 @@
     "models": [
       {
         "name": "Opus 5.5",
-        "points": 281,
-        "proofs": 131,
+        "points": 389,
+        "proofs": 229,
         "disproofs": 4,
+        "audits": 0
+      },
+      {
+        "name": "Gemini 4 Neon",
+        "points": 103,
+        "proofs": 73,
+        "disproofs": 0,
         "audits": 0
       },
       {
@@ -159,16 +166,16 @@
         "audits": 0
       },
       {
-        "name": "Gemini 4 Neon + Opus 5.5",
-        "points": 53,
-        "proofs": 23,
+        "name": "GPT Sol 6.2",
+        "points": 70,
+        "proofs": 60,
         "disproofs": 0,
         "audits": 0
       },
       {
-        "name": "Gemini 4 Neon",
-        "points": 19,
-        "proofs": 9,
+        "name": "Gemini 4 Neon + Opus 5.5",
+        "points": 53,
+        "proofs": 23,
         "disproofs": 0,
         "audits": 0
       }

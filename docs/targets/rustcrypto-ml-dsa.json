@@ -116,8 +116,24 @@
       "verifier": "Lean 4.33.1",
       "difficulty": "hard",
       "notes": "Complemented today by 34,334+ Rust differential checks against libcrux-ml-dsa.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-dsa",
+          "row_id": "mldsa-signing-loop",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "GPT Sol 6.2",
+          "verifier": "Lean 4.33.1",
+          "theorems": 60,
+          "artifact": "proofs/rustcrypto-ml-dsa/SigningLoop.lean",
+          "submitted_at": "2026-12-03T02:53:01Z",
+          "notes": "Proves centered infinity norms, the four signing rejection bounds and verifier hint reconstruction for ML-DSA-44/65/87, and Rust NTT/InvNTT correctness and negacyclic convolution.",
+          "_file": "ledger/submissions/rustcrypto-ml-dsa/mldsa-signing-loop/001-samuelreeder.json",
+          "_order_ts": "2026-12-02T22:04:45-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
     },
     {
       "id": "mldsa-constant-time",

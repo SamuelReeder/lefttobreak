@@ -1,37 +1,7 @@
 {
   "repo": "SamuelReeder/lefttobreak",
-  "count": 8,
+  "count": 4,
   "open": [
-    {
-      "target_id": "rust-miniscript",
-      "target_name": "rust-miniscript",
-      "category": "Bitcoin Consensus",
-      "upstream_repo": "https://github.com/rust-bitcoin/rust-miniscript",
-      "pinned_commit": "open",
-      "spec": "BIP-379 / Miniscript Type System",
-      "row_id": "miniscript-type-soundness",
-      "status": "open",
-      "claim": "B/V/K/W type rules guarantee every well-typed Miniscript compiles to a sound, non-malleable Bitcoin Script",
-      "verifier": "Lean 4.33.1",
-      "difficulty": "medium",
-      "notes": "Great first target for pure-kernel Lean 4 inductive AST proofs.",
-      "submission_path": "ledger/submissions/rust-miniscript/miniscript-type-soundness/<seq>-<github-user>.json"
-    },
-    {
-      "target_id": "rustcrypto-ml-dsa",
-      "target_name": "RustCrypto ml-dsa",
-      "category": "Post-Quantum Crypto",
-      "upstream_repo": "https://github.com/RustCrypto/signatures",
-      "pinned_commit": "c361a24d2360fc07ba6b5107fbf5aa94c5251442",
-      "spec": "NIST FIPS 204 (ML-DSA-44/65/87)",
-      "row_id": "mldsa-signing-loop",
-      "status": "open",
-      "claim": "Signing rejection loop norm bounds (||z||_inf < gamma1 - beta, ||r0||_inf < gamma2 - beta) and NTT correctness",
-      "verifier": "Lean 4.33.1",
-      "difficulty": "hard",
-      "notes": "Complemented today by 34,334+ Rust differential checks against libcrux-ml-dsa.",
-      "submission_path": "ledger/submissions/rustcrypto-ml-dsa/mldsa-signing-loop/<seq>-<github-user>.json"
-    },
     {
       "target_id": "rustcrypto-ml-dsa",
       "target_name": "RustCrypto ml-dsa",
@@ -46,36 +16,6 @@
       "difficulty": "medium",
       "notes": "Functional Lean proofs do not model timing side channels.",
       "submission_path": "ledger/submissions/rustcrypto-ml-dsa/mldsa-constant-time/<seq>-<github-user>.json"
-    },
-    {
-      "target_id": "rustcrypto-ml-kem",
-      "target_name": "RustCrypto ml-kem",
-      "category": "Post-Quantum Crypto",
-      "upstream_repo": "https://github.com/RustCrypto/KEMs",
-      "pinned_commit": "b26db85a9b44e532a0167333ce34743b6886e22c",
-      "spec": "NIST FIPS 203 (ML-KEM-512/768/1024)",
-      "row_id": "mlkem-ntt-functional",
-      "status": "open",
-      "claim": "Full NTT / InvNTT loop + zeta table equals polynomial multiplication in Z_q[X]/(X^256 + 1)",
-      "verifier": "Lean 4.33.1",
-      "difficulty": "hard",
-      "notes": "Per-lane butterfly bounds are proved; full loop & zeta-table functional equivalence is open.",
-      "submission_path": "ledger/submissions/rustcrypto-ml-kem/mlkem-ntt-functional/<seq>-<github-user>.json"
-    },
-    {
-      "target_id": "rustcrypto-ml-kem",
-      "target_name": "RustCrypto ml-kem",
-      "category": "Post-Quantum Crypto",
-      "upstream_repo": "https://github.com/RustCrypto/KEMs",
-      "pinned_commit": "b26db85a9b44e532a0167333ce34743b6886e22c",
-      "spec": "NIST FIPS 203 (ML-KEM-512/768/1024)",
-      "row_id": "mlkem-constant-time",
-      "status": "open",
-      "claim": "No secret-dependent branches or memory accesses in compiled release assembly",
-      "verifier": "checkct / asm",
-      "difficulty": "medium",
-      "notes": "Functional Lean proofs do not model timing side channels.",
-      "submission_path": "ledger/submissions/rustcrypto-ml-kem/mlkem-constant-time/<seq>-<github-user>.json"
     },
     {
       "target_id": "rustcrypto-ml-kem",

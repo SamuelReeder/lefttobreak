@@ -675,7 +675,7 @@ def rustVerifierZCheck (P : MlDsaParams) (z : PolyVec) : Option Bool := do
 
 /-- Whenever a signature passes the signing rejection loop, the verifier's `Signature::decode`
 `‖z‖∞ < γ₁ - β` check passes AND every coefficient of `z` lies in the `BitPack` range
-`[-(γ₁ - 1), γ₁]` (so `encode_z` in `encode.rs:61` never panics). -/
+`[-(γ₁ - 1), γ₁]` (within FIPS 204 signature bit-packing range). -/
 theorem verifier_z_bound_holds (P : MlDsaParams) (hP : P ∈ allParams)
     (z r0 ct0 : PolyVec) (h : Spec.HintVec) (hz : VecWF P.l z)
     (hpass : PassesRejectionLoop P z r0 ct0 h) :

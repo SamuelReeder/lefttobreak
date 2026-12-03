@@ -116,8 +116,24 @@
       "verifier": "Lean 4.33.1",
       "difficulty": "hard",
       "notes": "Per-lane butterfly bounds are proved; full loop & zeta-table functional equivalence is open.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-ntt-functional",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Gemini 4 Neon",
+          "verifier": "Lean 4.33.1",
+          "theorems": 22,
+          "artifact": "proofs/rustcrypto-ml-kem/NttFunctional.lean",
+          "submitted_at": "2026-12-02T08:22:10Z",
+          "notes": "Proved full functional correctness of RustCrypto ml-kem NTT, InvNTT, MultiplyNTTs, and zeta/gamma/Montgomery tables (commit b26db85a9b44e532a0167333ce34743b6886e22c): FIPS 203 table conformance, exact polynomial evaluation mod (X^2 - zeta^(2*BitRev_7(i)+1)), InvNTT(NTT(f)) = f, NTT(InvNTT(f)) = f, convolution theorem in Z_3329[X]/(X^256+1), and end-to-end refinement to montgomery.rs loops with no-overflow bounds and canonical outputs.",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-ntt-functional/001-samuelreeder.json",
+          "_order_ts": "2026-12-02T03:24:48-05:00",
+          "ci_verified": true
+        }
+      ],
+      "status": "proved"
     },
     {
       "id": "mlkem-constant-time",
@@ -126,8 +142,24 @@
       "verifier": "checkct / asm",
       "difficulty": "medium",
       "notes": "Functional Lean proofs do not model timing side channels.",
-      "submissions": [],
-      "status": "open"
+      "submissions": [
+        {
+          "target_id": "rustcrypto-ml-kem",
+          "row_id": "mlkem-constant-time",
+          "kind": "proof",
+          "contributor": "SamuelReeder",
+          "model": "Gemini 4 Neon",
+          "verifier": "objdump / release asm CT audit",
+          "theorems": 42,
+          "artifact": "proofs/rustcrypto-ml-kem/ct_audit/RESULTS.md",
+          "submitted_at": "2026-12-02T08:15:00Z",
+          "notes": "42 release x86-64 asm CT checks (default-alloc + no-std-no-alloc, ML-KEM-512/768/1024) via objdump -d -l on commit b26db85a9b44e532a0167333ce34743b6886e22c: 0 div/idiv, 0 secret-dependent branches, 0 secret-indexed memory accesses.",
+          "_file": "ledger/submissions/rustcrypto-ml-kem/mlkem-constant-time/001-samuelreeder.json",
+          "_order_ts": "2026-12-02T03:18:49-05:00",
+          "ci_verified": false
+        }
+      ],
+      "status": "proved"
     },
     {
       "id": "mlkem-translation-fidelity",
