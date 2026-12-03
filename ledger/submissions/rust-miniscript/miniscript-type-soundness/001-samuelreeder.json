@@ -1,0 +1,12 @@
+{
+  "target_id": "rust-miniscript",
+  "row_id": "miniscript-type-soundness",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "Opus 5.5",
+  "verifier": "Lean 4.33.1",
+  "theorems": 98,
+  "artifact": "proofs/rust-miniscript/TypeSystem.lean",
+  "submitted_at": "2026-12-03T03:03:19Z",
+  "notes": "Verified at rust-miniscript HEAD adf262b349c2837d6e3368c3e057568710c442c8. Pure-kernel proof over a faithful transcription of types/{correctness,malleability,mod}.rs and a compositional Bitcoin Script semantics (exact CastToBool/CScriptNum, MINIMALIF/NULLFAIL/NULLDUMMY flags, oracle signatures/hashes/timelocks): correctness_sound (B/V/K/W, z/o/n, d, u; satisfactions imply the lifted policy), type_sanity (Type::sanity_checks debug_asserts hold), malleability_sound (s/f/e/m operationally sound under distinct keys, 4-byte thresh counts, standard script flags, sig uniqueness and hash injectivity), packaged as miniscript_type_soundness. Disproof attempt found nothing exploitable; upstream d:X is conservatively never u in Tapscript. Rust differential (type closure vs independent BIP-379 reference, Segwitv0+Tap, debug-assertions on): 14378209 rule applications, 0 mismatches, 0 panics, 0 round-trip failures."
+}

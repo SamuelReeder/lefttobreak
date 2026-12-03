@@ -1,0 +1,12 @@
+[package]
+name = "miniscript-type-differential"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+miniscript = { git = "https://github.com/rust-bitcoin/rust-miniscript", rev = "adf262b349c2837d6e3368c3e057568710c442c8" }
+
+[profile.release]
+debug-assertions = true
+overflow-checks = true
