@@ -1,6 +1,6 @@
 name = "mldsa_proof"
 version = "0.1.0"
-defaultTargets = ["MlDsaProof"]
+defaultTargets = ["MlDsaProof", "SigningLoop"]
 
 [leanOptions]
 autoImplicit = false
@@ -8,3 +8,6 @@ autoImplicit = false
 [[lean_lib]]
 name = "MlDsaProof"
 roots = ["Spec", "RustModel", "Proofs"]
+
+[[lean_lib]]
+name = "SigningLoop"

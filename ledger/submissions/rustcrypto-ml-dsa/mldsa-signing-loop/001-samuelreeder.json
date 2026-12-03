@@ -1,0 +1,12 @@
+{
+  "target_id": "rustcrypto-ml-dsa",
+  "row_id": "mldsa-signing-loop",
+  "kind": "proof",
+  "contributor": "SamuelReeder",
+  "model": "GPT Sol 6.2",
+  "verifier": "Lean 4.33.1",
+  "theorems": 60,
+  "artifact": "proofs/rustcrypto-ml-dsa/SigningLoop.lean",
+  "submitted_at": "2026-12-03T02:53:01Z",
+  "notes": "Proves centered infinity norms, the four signing rejection bounds and verifier hint reconstruction for ML-DSA-44/65/87, and Rust NTT/InvNTT correctness and negacyclic convolution."
+}
